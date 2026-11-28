@@ -1,5 +1,9 @@
 import { InitialValuesType } from './types';
 
+// 多数主流浏览器对单个 Canvas 的边长上限在 16384px 左右、像素总量上限约 268M
+const MAX_CANVAS_SIDE = 16384;
+const MAX_CANVAS_PIXELS = 120_000_000;
+
 function loadImage(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const blobURL = URL.createObjectURL(file);
@@ -30,7 +34,7 @@ export async function stitchImages(
 
   const images = await Promise.all(files.map(loadImage));
   const { direction, widthMode, gap } = options;
-  const gapPx = Math.max(0, parseInt(gap) || 0);
+  const gapPx = Math.max(0, parseInt(gap, 10) || 0);
   const isVertical = direction === 'vertical';
 
   const sizes = images.map((img) => ({
@@ -40,7 +44,7 @@ export async function stitchImages(
 
   let target: number;
   if (widthMode === 'custom') {
-    target = Math.max(1, parseInt(options.customWidth) || 1080);
+    target = Math.max(1, parseInt(options.customWidth, 10) || 1080);
   } else if (widthMode === 'min') {
     target = Math.min(...sizes.map((s) => (isVertical ? s.width : s.height)));
   } else if (widthMode === 'max') {
@@ -68,6 +72,16 @@ export async function stitchImages(
     ? scaled.reduce((sum, s) => sum + s.height, 0) + gapPx * (scaled.length - 1)
     : target;
 
+  if (
+    totalWidth > MAX_CANVAS_SIDE ||
+    totalHeight > MAX_CANVAS_SIDE ||
+    totalWidth * totalHeight > MAX_CANVAS_PIXELS
+  ) {
+    throw new Error(
+      `拼接后尺寸（${totalWidth}×${totalHeight}）超出浏览器画布上限，请在“对齐尺寸”中选择“自定义宽度”调小输出尺寸（例如 1080）`
+    );
+  }
+
   const canvas = document.createElement('canvas');
   canvas.width = totalWidth;
   canvas.height = totalHeight;
@@ -91,6 +105,6 @@ export async function stitchImages(
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, 'image/png')
   );
-  if (!blob) throw new Error('画布导出失败');
+  if (!blob) throw new Error('画布导出失败，请尝试调小输出尺寸');
   return new File([blob], '拼接长图.png', { type: 'image/png' });
 }

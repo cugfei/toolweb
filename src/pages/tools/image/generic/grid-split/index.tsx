@@ -1,9 +1,9 @@
 import { Box } from '@mui/material';
-import { useState, useCallback } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as Yup from 'yup';
 import ToolImageInput from '@components/input/ToolImageInput';
 import ToolMultiFileResult from '@components/result/ToolMultiFileResult';
-import { GetGroupsType, UpdateField } from '@components/options/ToolOptions';
+import { GetGroupsType } from '@components/options/ToolOptions';
 import TextFieldWithDesc from '@components/options/TextFieldWithDesc';
 import CheckboxWithDesc from '@components/options/CheckboxWithDesc';
 import ToolContent from '@components/ToolContent';
@@ -29,34 +29,58 @@ const validationSchema = Yup.object({
     .required('必填')
 });
 
+const clampGrid = (raw: string): number => {
+  const parsed = parseInt(raw, 10);
+  if (!Number.isFinite(parsed)) return 3;
+  return Math.min(GRID_LIMITS.max, Math.max(GRID_LIMITS.min, parsed));
+};
+
 export default function GridSplit({ title }: ToolComponentProps) {
   const [input, setInput] = useState<File | null>(null);
   const [tiles, setTiles] = useState<File[]>([]);
   const [zip, setZip] = useState<File | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const requestIdRef = useRef(0);
 
-  const compute = async (
-    optionsValues: InitialValuesType,
-    input: File | null
-  ) => {
-    if (!input) return;
-    setIsProcessing(true);
-    try {
-      const rows = parseInt(optionsValues.rows) || 3;
-      const cols = parseInt(optionsValues.cols) || 3;
-      const result = await splitToGrid(input, {
-        rows,
-        cols,
-        centerSquare: optionsValues.centerSquare
-      });
-      setTiles(result);
-      setZip(await zipTiles(result, '九宫格切图'));
-    } finally {
-      setIsProcessing(false);
-    }
-  };
+  const debouncedCompute = useMemo(
+    () =>
+      debounce(async (optionsValues: InitialValuesType, file: File | null) => {
+        const reqId = ++requestIdRef.current;
+        if (!file) {
+          setTiles([]);
+          setZip(null);
+          setIsProcessing(false);
+          return;
+        }
+        setIsProcessing(true);
+        try {
+          const rows = clampGrid(optionsValues.rows);
+          const cols = clampGrid(optionsValues.cols);
+          const result = await splitToGrid(file, {
+            rows,
+            cols,
+            centerSquare: optionsValues.centerSquare
+          });
+          if (reqId !== requestIdRef.current) return;
+          const archive = await zipTiles(result, '九宫格切图');
+          if (reqId !== requestIdRef.current) return;
+          setTiles(result);
+          setZip(archive);
+        } finally {
+          if (reqId === requestIdRef.current) {
+            setIsProcessing(false);
+          }
+        }
+      }, 500),
+    []
+  );
 
-  const debouncedCompute = useCallback(debounce(compute, 500), []);
+  useEffect(() => {
+    return () => {
+      requestIdRef.current += 1;
+      debouncedCompute.cancel();
+    };
+  }, [debouncedCompute]);
 
   const getGroups: GetGroupsType<InitialValuesType> = ({
     values,

@@ -69,7 +69,8 @@ export default function Footer() {
                 to: '/categories/image-generic',
                 label: t('categories.image-generic.title')
               },
-              { to: '/categories/string', label: t('categories.string.title') }
+              { to: '/categories/string', label: t('categories.string.title') },
+              { to: '/categories/audio', label: t('categories.audio.title') }
             ].map((item) => (
               <Typography
                 key={item.to}

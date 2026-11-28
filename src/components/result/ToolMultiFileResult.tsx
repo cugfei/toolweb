@@ -12,7 +12,7 @@ import greyPattern from '@assets/grey-pattern.png';
 import { globalInputHeight } from '../../config/uiConfig';
 import ResultFooter from './ResultFooter';
 import { useTranslation } from 'react-i18next';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { tokens } from 'config/muiConfig';
 
 export default function ToolMultiFileResult({
@@ -30,6 +30,15 @@ export default function ToolMultiFileResult({
 }) {
   const { t } = useTranslation('translation');
   const theme = useTheme();
+  const [previews, setPreviews] = useState<string[]>([]);
+
+  useEffect(() => {
+    const urls = value.map((file) => URL.createObjectURL(file));
+    setPreviews(urls);
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [value]);
 
   const getFileType = (
     file: File
@@ -94,7 +103,7 @@ export default function ToolMultiFileResult({
           </Box>
         ) : value.length > 0 ? (
           value.map((file, idx) => {
-            const preview = URL.createObjectURL(file);
+            const preview = previews[idx];
             const fileType = getFileType(file);
 
             return (
@@ -115,20 +124,20 @@ export default function ToolMultiFileResult({
                   gap: 1
                 }}
               >
-                {fileType === 'image' && (
+                {preview && fileType === 'image' && (
                   <img
                     src={preview}
                     alt={`Preview ${idx}`}
                     style={{ maxWidth: '100%', maxHeight: 220 }}
                   />
                 )}
-                {fileType === 'video' && (
+                {preview && fileType === 'video' && (
                   <video src={preview} controls style={{ maxWidth: '100%' }} />
                 )}
-                {fileType === 'audio' && (
+                {preview && fileType === 'audio' && (
                   <audio src={preview} controls style={{ width: '100%' }} />
                 )}
-                {fileType === 'pdf' && (
+                {preview && fileType === 'pdf' && (
                   <iframe
                     src={preview}
                     width="100%"

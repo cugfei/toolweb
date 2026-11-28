@@ -1,11 +1,11 @@
 import { Box } from '@mui/material';
-import { useState, useCallback } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as Yup from 'yup';
 import ToolMultiImageInput, {
   MultiImageInput
 } from '@components/input/ToolMultipleImageInput';
 import ToolFileResult from '@components/result/ToolFileResult';
-import { GetGroupsType, UpdateField } from '@components/options/ToolOptions';
+import { GetGroupsType } from '@components/options/ToolOptions';
 import TextFieldWithDesc from '@components/options/TextFieldWithDesc';
 import SelectWithDesc from '@components/options/SelectWithDesc';
 import SimpleRadio from '@components/options/SimpleRadio';
@@ -33,30 +33,52 @@ export default function Stitch({ title }: ToolComponentProps) {
   const [result, setResult] = useState<File | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string>('');
+  const requestIdRef = useRef(0);
 
-  const compute = async (
-    optionsValues: InitialValuesType,
-    input: MultiImageInput[]
-  ) => {
-    if (!input || input.length < 2) {
-      setError(input?.length === 1 ? '再添加一张图片即可拼接' : '');
-      return;
-    }
-    setIsProcessing(true);
-    setError('');
-    try {
-      const files = [...input]
-        .sort((a, b) => a.order - b.order)
-        .map((item) => item.file);
-      setResult(await stitchImages(files, optionsValues));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '拼接失败');
-    } finally {
-      setIsProcessing(false);
-    }
-  };
+  const debouncedCompute = useMemo(
+    () =>
+      debounce(
+        async (
+          optionsValues: InitialValuesType,
+          filesInput: MultiImageInput[]
+        ) => {
+          const reqId = ++requestIdRef.current;
+          if (!filesInput || filesInput.length < 2) {
+            setResult(null);
+            setIsProcessing(false);
+            setError(filesInput?.length === 1 ? '再添加一张图片即可拼接' : '');
+            return;
+          }
+          setIsProcessing(true);
+          setError('');
+          try {
+            const files = [...filesInput]
+              .sort((a, b) => a.order - b.order)
+              .map((item) => item.file);
+            const stitched = await stitchImages(files, optionsValues);
+            if (reqId !== requestIdRef.current) return;
+            setResult(stitched);
+          } catch (err) {
+            if (reqId !== requestIdRef.current) return;
+            setResult(null);
+            setError(err instanceof Error ? err.message : '拼接失败');
+          } finally {
+            if (reqId === requestIdRef.current) {
+              setIsProcessing(false);
+            }
+          }
+        },
+        600
+      ),
+    []
+  );
 
-  const debouncedCompute = useCallback(debounce(compute, 600), []);
+  useEffect(() => {
+    return () => {
+      requestIdRef.current += 1;
+      debouncedCompute.cancel();
+    };
+  }, [debouncedCompute]);
 
   const getGroups: GetGroupsType<InitialValuesType> = ({
     values,

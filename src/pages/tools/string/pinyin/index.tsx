@@ -43,7 +43,10 @@ export default function Pinyin({ title }: ToolComponentProps) {
   const [result, setResult] = useState<string>('');
 
   const compute = (optionsValues: InitialValuesType, input: any) => {
-    if (!input) return;
+    if (!input) {
+      setResult('');
+      return;
+    }
     setResult(convertToPinyin(input, optionsValues));
   };
 

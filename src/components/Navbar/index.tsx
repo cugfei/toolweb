@@ -38,6 +38,11 @@ const NAV_CATEGORIES = [
     type: 'string',
     path: '/categories/string',
     labelKey: 'categories.string.shortTitle' as const
+  },
+  {
+    type: 'audio',
+    path: '/categories/audio',
+    labelKey: 'categories.audio.shortTitle' as const
   }
 ] as const;
 
@@ -86,6 +91,8 @@ export default function Navbar({
     )
       return true;
     if (type === 'string' && location.pathname.startsWith('/string/'))
+      return true;
+    if (type === 'audio' && location.pathname.startsWith('/audio/'))
       return true;
     return false;
   };

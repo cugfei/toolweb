@@ -5,7 +5,7 @@ const CJK = '\\u4e00-\\u9fff\\u3400-\\u4dbf';
 const CJK_RE = new RegExp(`[${CJK}]`);
 
 /** 不可见字符：零宽空格/连接符、BOM、软连字符、双向控制符等 */
-const INVISIBLE_RE = /[​-‏‪-‮⁠⁣﻿­]/g;
+const INVISIBLE_RE = /[\u200b-\u200f\u202a-\u202e\u2060\u2063\ufeff\u00ad]/g;
 
 /** 半角 → 全角标点映射（仅在前一字符为中文时替换） */
 const HALF_TO_FULL: Record<string, string> = {
@@ -99,7 +99,7 @@ export function cleanTypography(
     out = out
       .split('\n')
       .map((line) => {
-        const trimmed = line.replace(/^[\s　]+|[\s　]+$/g, '');
+        const trimmed = line.replace(/^[\s\u3000]+|[\s\u3000]+$/g, '');
         if (trimmed !== line) changed++;
         return trimmed;
       })
@@ -126,6 +126,14 @@ export function cleanTypography(
     const fullWidths = new Set(Object.values(HALF_TO_FULL));
     for (let i = 1; i < chars.length; i++) {
       const full = HALF_TO_FULL[chars[i]];
+      // 保护类似“文件.pdf”“图片.png”中的半角扩展名分隔点
+      if (
+        chars[i] === '.' &&
+        i + 1 < chars.length &&
+        /[A-Za-z]/.test(chars[i + 1])
+      ) {
+        continue;
+      }
       // 前一字符是中文或已是全角标点时转换（“粘住”，连续半角一并处理）
       if (full && (CJK_RE.test(chars[i - 1]) || fullWidths.has(chars[i - 1]))) {
         chars[i] = full;

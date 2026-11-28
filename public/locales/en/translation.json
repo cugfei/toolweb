@@ -26,6 +26,7 @@
     "try": "Try {{title}}",
     "audio": {
       "title": "Audio Tools",
+      "shortTitle": "Audio",
       "description": "Transcribe interviews and recordings locally in your browser"
     }
   },
@@ -45,6 +46,7 @@
   "fileTypes": {
     "pdf": "PDF",
     "image": "image",
+    "audio": "audio file",
     "file": "file"
   },
   "footer": {
@@ -82,7 +84,7 @@
       "pdf": "Document Flow",
       "image": "Image Studio",
       "text": "Text & Copy",
-      "audio": "Interview Flow"
+      "audio": "Interview & Publish"
     }
   },
   "inputFooter": {

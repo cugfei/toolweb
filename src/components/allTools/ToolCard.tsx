@@ -36,7 +36,9 @@ export default function ToolCard({
       ? 'pdf'
       : toolPath.startsWith('image-generic/')
         ? 'image-generic'
-        : 'string');
+        : toolPath.startsWith('audio/')
+          ? 'audio'
+          : 'string');
   const accent = getCategoryAccent(inferredType, theme.palette.mode);
 
   const [bookmarked, setBookmarked] = useState<boolean>(() =>

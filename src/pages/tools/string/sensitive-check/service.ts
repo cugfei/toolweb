@@ -20,6 +20,36 @@ export interface SensitiveCheckResult {
   categories: CategoryHits[];
 }
 
+type BuiltinDetectType =
+  | 'politics'
+  | 'ads'
+  | 'porn'
+  | 'violence'
+  | 'cult'
+  | 'abuse';
+
+let cachedAdLawFinder: FilterSensitiveWord | null = null;
+const builtinFinderCache = new Map<BuiltinDetectType, FilterSensitiveWord>();
+
+function getAdLawFinder(): FilterSensitiveWord {
+  if (!cachedAdLawFinder) {
+    cachedAdLawFinder = new FilterSensitiveWord({
+      words: AD_LAW_WORDS,
+      useDefaultWords: false
+    });
+  }
+  return cachedAdLawFinder;
+}
+
+function getBuiltinFinder(detectType: BuiltinDetectType): FilterSensitiveWord {
+  let finder = builtinFinderCache.get(detectType);
+  if (!finder) {
+    finder = new FilterSensitiveWord({ detectTypes: [detectType] });
+    builtinFinderCache.set(detectType, finder);
+  }
+  return finder;
+}
+
 const splitCustomWords = (raw: string): string[] =>
   raw
     .split(/[，,、;；\s\n]+/)
@@ -35,15 +65,12 @@ export function checkSensitiveWords(
   if (options.adLaw) {
     banks.push({
       label: '广告法极限词',
-      finder: new FilterSensitiveWord({
-        words: AD_LAW_WORDS,
-        useDefaultWords: false
-      })
+      finder: getAdLawFinder()
     });
   }
   const builtinCategories: {
     enabled: boolean;
-    detectType: 'politics' | 'ads' | 'porn' | 'violence' | 'cult' | 'abuse';
+    detectType: BuiltinDetectType;
     label: string;
   }[] = [
     { enabled: options.ads, detectType: 'ads', label: '广告引流词' },
@@ -57,9 +84,7 @@ export function checkSensitiveWords(
     if (!category.enabled) continue;
     banks.push({
       label: category.label,
-      finder: new FilterSensitiveWord({
-        detectTypes: [category.detectType]
-      })
+      finder: getBuiltinFinder(category.detectType)
     });
   }
   const customWords = splitCustomWords(options.customWords ?? '');

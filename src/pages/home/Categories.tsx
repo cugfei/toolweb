@@ -58,7 +58,12 @@ const WORKFLOW_GROUPS = [
   {
     key: 'audio',
     categoryType: 'audio' as ToolCategory,
-    paths: ['audio/transcribe']
+    paths: [
+      'audio/transcribe',
+      'string/md-editor',
+      'string/pinyin',
+      'string/text-compare'
+    ]
   }
 ] as const;
 

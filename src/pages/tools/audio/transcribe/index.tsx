@@ -1,16 +1,15 @@
-import { Box, Button, Grid, Typography } from '@mui/material';
-import { useRef, useState } from 'react';
+import { Box, Button, Grid, Stack, Typography } from '@mui/material';
+import { useEffect, useRef, useState } from 'react';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
+import StopRoundedIcon from '@mui/icons-material/StopRounded';
 import BaseFileInput from '@components/input/BaseFileInput';
 import ToolTextResult from '@components/result/ToolTextResult';
 import SelectWithDesc from '@components/options/SelectWithDesc';
 import CheckboxWithDesc from '@components/options/CheckboxWithDesc';
-import { ToolComponentProps } from '@tools/defineTool';
 import {
   createTranscriber,
   decodeToMono16k,
-  formatTranscript,
-  getAudioDuration
+  formatTranscript
 } from './service';
 import {
   InitialValuesType,
@@ -23,7 +22,7 @@ const initialValues: InitialValuesType = {
   timestamps: false
 };
 
-export default function Transcribe({ title }: ToolComponentProps) {
+export default function Transcribe() {
   const [file, setFile] = useState<File | null>(null);
   const [options, setOptions] = useState<InitialValuesType>(initialValues);
   const [status, setStatus] = useState<WorkerStatus>({ stage: 'idle' });
@@ -31,54 +30,119 @@ export default function Transcribe({ title }: ToolComponentProps) {
   const [output, setOutput] = useState<string>('');
   const [error, setError] = useState<string>('');
   const [busy, setBusy] = useState(false);
+
   const workerRef = useRef<Worker | null>(null);
-  // 用于 worker 回调里拿到最新选项
+  const runIdRef = useRef(0);
   const optionsRef = useRef(options);
   optionsRef.current = options;
+
+  // 组件卸载时终止 Worker，释放模型与 WASM 内存
+  useEffect(() => {
+    return () => {
+      workerRef.current?.terminate();
+      workerRef.current = null;
+    };
+  }, []);
+
+  // 已有转写结果时，切换时间戳/语言展示即时生效，无需重新转写
+  useEffect(() => {
+    if (result) {
+      setOutput(formatTranscript(result, options).text);
+    }
+  }, [result, options]);
 
   const updateOption = <K extends keyof InitialValuesType>(
     key: K,
     value: InitialValuesType[K]
   ) => setOptions((prev) => ({ ...prev, [key]: value }));
 
+  const terminateWorker = () => {
+    runIdRef.current += 1;
+    if (workerRef.current) {
+      workerRef.current.terminate();
+      workerRef.current = null;
+    }
+    setBusy(false);
+    setStatus({ stage: 'idle' });
+  };
+
+  const ensureWorker = () => {
+    if (workerRef.current) return workerRef.current;
+    const worker = createTranscriber();
+    worker.onmessage = (event: MessageEvent) => {
+      const msg = event.data;
+      if (typeof msg.runId === 'number' && msg.runId !== runIdRef.current) {
+        return;
+      }
+      if (msg.type === 'status') {
+        setStatus({
+          stage: msg.stage,
+          progress: msg.progress,
+          detail: msg.detail
+        });
+      } else if (msg.type === 'result') {
+        const payload: TranscribeResultPayload = {
+          text: msg.text,
+          chunks: msg.chunks
+        };
+        setResult(payload);
+        setOutput(formatTranscript(payload, optionsRef.current).text);
+        setBusy(false);
+      } else if (msg.type === 'error') {
+        setError(msg.message || '转写过程发生未知错误');
+        setStatus({ stage: 'idle' });
+        setBusy(false);
+      }
+    };
+    worker.onerror = (event: ErrorEvent) => {
+      setError(event.message || '本地转写引擎异常退出，请刷新后重试');
+      setStatus({ stage: 'idle' });
+      setBusy(false);
+      worker.terminate();
+      workerRef.current = null;
+    };
+    worker.onmessageerror = () => {
+      setError('主线程与转写引擎通信失败');
+      setStatus({ stage: 'idle' });
+      setBusy(false);
+    };
+    workerRef.current = worker;
+    return worker;
+  };
+
   const handleStart = async () => {
     if (!file || busy) return;
+    const runId = ++runIdRef.current;
     setBusy(true);
     setError('');
     setResult(null);
     setOutput('');
     setStatus({ stage: 'loading-model', progress: 0 });
 
-    if (!workerRef.current) {
-      workerRef.current = createTranscriber();
-      workerRef.current.onmessage = (event: MessageEvent) => {
-        const msg = event.data;
-        if (msg.type === 'status') {
-          setStatus({
-            stage: msg.stage,
-            progress: msg.progress,
-            detail: msg.detail
-          });
-        } else if (msg.type === 'result') {
-          const payload: TranscribeResultPayload = {
-            text: msg.text,
-            chunks: msg.chunks
-          };
-          setResult(payload);
-          setOutput(formatTranscript(payload, optionsRef.current).text);
-          setBusy(false);
-        } else if (msg.type === 'error') {
-          setError(msg.message);
-          setBusy(false);
-        }
-      };
+    try {
+      const { audio, duration } = await decodeToMono16k(file);
+      if (runId !== runIdRef.current) return;
+      const worker = ensureWorker();
+      worker.postMessage(
+        {
+          type: 'transcribe',
+          runId,
+          audio,
+          options,
+          duration
+        },
+        [audio.buffer]
+      );
+    } catch (err) {
+      if (runId !== runIdRef.current) return;
+      setError(
+        err instanceof Error
+          ? `音频解码失败（${err.message}），请确认文件未损坏且为浏览器支持的音频格式`
+          : '音频解码失败，请更换 mp3 / m4a / wav 格式重试'
+      );
+      setStatus({ stage: 'idle' });
+      setBusy(false);
     }
-    workerRef.current.postMessage({
-      type: 'transcribe',
-      audio: await decodeToMono16k(file),
-      options,
-      duration: await getAudioDuration(file)
-    });
   };
 
   const statusText = (() => {
@@ -106,6 +170,9 @@ export default function Transcribe({ title }: ToolComponentProps) {
             type="audio"
             value={file}
             onChange={(f) => {
+              if (busy) {
+                terminateWorker();
+              }
               setFile(f);
               setResult(null);
               setOutput('');
@@ -142,18 +209,29 @@ export default function Transcribe({ title }: ToolComponentProps) {
             <CheckboxWithDesc
               checked={options.timestamps}
               onChange={(val) => updateOption('timestamps', val)}
-              description="在每段文本前附上 [分:秒 → 分:秒] 时间戳，方便回听定位"
+              description="在每段文本前附上 [分:秒 → 分:秒] 时间戳，方便回听定位（转写完成后也可随时切换）"
               title="输出时间戳"
             />
-            <Button
-              variant="contained"
-              onClick={handleStart}
-              disabled={!file || busy}
-              startIcon={<PlayArrowRoundedIcon />}
-              sx={{ mt: 1.5 }}
-            >
-              开始转写
-            </Button>
+            <Stack direction="row" spacing={1.5} sx={{ mt: 1.5 }}>
+              <Button
+                variant="contained"
+                onClick={handleStart}
+                disabled={!file || busy}
+                startIcon={<PlayArrowRoundedIcon />}
+              >
+                开始转写
+              </Button>
+              {busy && (
+                <Button
+                  variant="outlined"
+                  color="error"
+                  onClick={terminateWorker}
+                  startIcon={<StopRoundedIcon />}
+                >
+                  停止转写
+                </Button>
+              )}
+            </Stack>
             {statusText && (
               <Typography
                 variant="body2"

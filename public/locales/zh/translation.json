@@ -26,6 +26,7 @@
     "try": "试试{{title}}",
     "audio": {
       "title": "语音工具",
+      "shortTitle": "语音",
       "description": "采访录音本地转文字，模型内置，录音不出浏览器"
     }
   },
@@ -45,6 +46,7 @@
   "fileTypes": {
     "pdf": "PDF 文件",
     "image": "图片",
+    "audio": "音频文件",
     "file": "文件"
   },
   "footer": {
@@ -82,7 +84,7 @@
       "pdf": "PDF 文档流",
       "image": "图片处理流",
       "text": "文字校对流",
-      "audio": "采访录音流"
+      "audio": "采编发布流"
     }
   },
   "inputFooter": {

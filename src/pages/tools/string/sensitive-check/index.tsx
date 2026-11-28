@@ -64,7 +64,10 @@ export default function SensitiveCheck({ title }: ToolComponentProps) {
   const [result, setResult] = useState<string>('');
 
   const compute = (optionsValues: InitialValuesType, input: any) => {
-    if (!input) return;
+    if (!input) {
+      setResult('');
+      return;
+    }
     const { report, filtered, totalHits } = checkSensitiveWords(
       input,
       optionsValues
@@ -146,7 +149,7 @@ export default function SensitiveCheck({ title }: ToolComponentProps) {
   const renderCustomInput = () => (
     <ToolTextInput
       title="输入待检测文本"
-      placeholder="粘贴稿件、标题或文案，点击“执行”开始检测"
+      placeholder="粘贴稿件、标题或文案，输入后自动检测"
       value={input}
       onChange={setInput}
     />

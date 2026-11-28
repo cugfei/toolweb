@@ -9,7 +9,12 @@ export interface WorkerStatus {
   detail?: string;
 }
 
+export interface TranscriptChunk {
+  text: string;
+  timestamp: [number, number | null] | null;
+}
+
 export interface TranscribeResultPayload {
   text: string;
-  chunks: { text: string; timestamp: [number, number] | null }[] | null;
+  chunks: TranscriptChunk[] | null;
 }

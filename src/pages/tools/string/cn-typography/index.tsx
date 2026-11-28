@@ -4,11 +4,10 @@ import ToolTextResult from '@components/result/ToolTextResult';
 import { GetGroupsType } from '@components/options/ToolOptions';
 import { cleanTypography, formatReport } from './service';
 import ToolTextInput from '@components/input/ToolTextInput';
-import { InitialValuesType, QuoteStyle } from './types';
+import { InitialValuesType } from './types';
 import ToolContent from '@components/ToolContent';
 import { CardExampleType } from '@components/examples/ToolExamples';
 import { ToolComponentProps } from '@tools/defineTool';
-import TextFieldWithDesc from '@components/options/TextFieldWithDesc';
 import CheckboxWithDesc from '@components/options/CheckboxWithDesc';
 import SelectWithDesc from '@components/options/SelectWithDesc';
 
@@ -59,7 +58,10 @@ export default function CnTypography({ title }: ToolComponentProps) {
   const [result, setResult] = useState<string>('');
 
   const compute = (optionsValues: InitialValuesType, input: any) => {
-    if (!input) return;
+    if (!input) {
+      setResult('');
+      return;
+    }
     const { cleaned, rules } = cleanTypography(input, optionsValues);
     if (optionsValues.showReport) {
       setResult(`${cleaned}\n\n――― 处理报告 ―――\n${formatReport(rules)}`);
@@ -142,7 +144,7 @@ export default function CnTypography({ title }: ToolComponentProps) {
   const renderCustomInput = () => (
     <ToolTextInput
       title="输入待清洗文本"
-      placeholder="粘贴稿件文本，点击“执行”开始清洗"
+      placeholder="粘贴稿件文本，输入后自动清洗"
       value={input}
       onChange={setInput}
     />

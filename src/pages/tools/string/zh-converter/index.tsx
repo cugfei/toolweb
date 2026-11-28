@@ -80,7 +80,10 @@ export default function ZhConverter({ title }: ToolComponentProps) {
   const [result, setResult] = useState<string>('');
 
   const compute = (optionsValues: InitialValuesType, input: any) => {
-    if (!input) return;
+    if (!input) {
+      setResult('');
+      return;
+    }
     setResult(convertChinese(input, optionsValues.variant));
   };
 

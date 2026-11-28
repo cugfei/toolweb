@@ -32,12 +32,15 @@ describe('cn-typography service', () => {
     expect(cleaned).toBe('售价 V2 版 399 元');
   });
 
-  it('converts half-width punctuation after CJK only', () => {
-    const { cleaned } = cleanTypography('他说:今天3.14是好日子!', {
-      ...baseOptions,
-      punctuation: true
-    });
-    expect(cleaned).toBe('他说：今天3.14是好日子！');
+  it('converts half-width punctuation after CJK only and keeps file extensions', () => {
+    const { cleaned } = cleanTypography(
+      '他说:今天3.14是好日子!附件见报告.pdf',
+      {
+        ...baseOptions,
+        punctuation: true
+      }
+    );
+    expect(cleaned).toBe('他说：今天3.14是好日子！附件见报告.pdf');
   });
 
   it('normalizes ellipsis', () => {
