@@ -1,0 +1,61 @@
+import {
+  Ct as e,
+  T as t,
+  V as n,
+  W as r,
+  x as i,
+  xt as a
+} from './md-vendor_vue-CF0U36Rj.js';
+import { t as o } from './md-utils-Buq_bOOn.js';
+import { r as s } from './md-button-DxHP6y8J.js';
+var c = t({
+    __name: `AlertDescription`,
+    props: { class: { type: [Boolean, null, String, Object, Array] } },
+    setup(t) {
+      let s = t;
+      return (t, c) => (
+        n(),
+        i(
+          `div`,
+          { class: e(a(o)(`text-sm [&_p]:leading-relaxed`, s.class)) },
+          [r(t.$slots, `default`)],
+          2
+        )
+      );
+    }
+  }),
+  l = s(
+    `relative w-full rounded-lg border p-4 [&>svg~*]:pl-7 [&>svg+div]:translate-y-[-3px] [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg]:text-foreground`,
+    {
+      variants: {
+        variant: {
+          default: `bg-background text-foreground`,
+          destructive: `border-destructive/50 text-destructive dark:border-destructive [&>svg]:text-destructive`
+        }
+      },
+      defaultVariants: { variant: `default` }
+    }
+  ),
+  u = t({
+    __name: `Alert`,
+    props: {
+      class: { type: [Boolean, null, String, Object, Array] },
+      variant: {}
+    },
+    setup(t) {
+      let s = t;
+      return (c, u) => (
+        n(),
+        i(
+          `div`,
+          {
+            class: e(a(o)(a(l)({ variant: t.variant }), s.class)),
+            role: `alert`
+          },
+          [r(c.$slots, `default`)],
+          2
+        )
+      );
+    }
+  });
+export { c as n, u as t };

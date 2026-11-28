@@ -10,9 +10,11 @@ import { tool as stringSensitiveCheck } from './sensitive-check/meta';
 import { tool as stringPinyin } from './pinyin/meta';
 import { tool as stringZhConverter } from './zh-converter/meta';
 import { tool as stringCnTypography } from './cn-typography/meta';
+import { tool as stringMdEditor } from './md-editor/meta';
 
 export const stringTools = [
   stringSensitiveCheck,
+  stringMdEditor,
   stringCnTypography,
   stringStatistic,
   stringZhConverter,

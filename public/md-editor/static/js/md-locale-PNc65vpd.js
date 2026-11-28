@@ -1,0 +1,107 @@
+import {
+  a as e,
+  d as t,
+  i as n,
+  m as r,
+  p as i,
+  r as a,
+  u as o
+} from './md-translate-DSI2C-kH.js';
+import { f as s } from './md-storage-B8fWCEP-.js';
+import { Q as c, n as l } from './md-vendor_vue-CF0U36Rj.js';
+function u(e) {
+  if (!e) return null;
+  if (r(e)) return e;
+  let t = e.toLowerCase();
+  return t === `zh-tw` ||
+    t === `zh-hk` ||
+    t === `zh-mo` ||
+    t.startsWith(`zh-hant`)
+    ? `zh-TW`
+    : t.startsWith(`zh`)
+      ? `zh-CN`
+      : t.startsWith(`ja`)
+        ? `ja-JP`
+        : t.startsWith(`es`)
+          ? `es-ES`
+          : t.startsWith(`fr`)
+            ? `fr-FR`
+            : t.startsWith(`de`)
+              ? `de-DE`
+              : t.startsWith(`ru`)
+                ? `ru-RU`
+                : t.startsWith(`pt`)
+                  ? `pt-BR`
+                  : t.startsWith(`en`)
+                    ? `en-US`
+                    : null;
+}
+function d() {
+  if (typeof navigator > `u`) return null;
+  let e = navigator.languages?.length
+    ? navigator.languages
+    : [navigator.language];
+  for (let t of e) {
+    let e = u(t);
+    if (e) return e;
+  }
+  return null;
+}
+function f() {
+  if (typeof window > `u`) return null;
+  try {
+    return u(new URLSearchParams(window.location.search).get(`locale`));
+  } catch {
+    return null;
+  }
+}
+function p() {
+  let e = f();
+  if (e && t.includes(e)) return e;
+  let n = u(s.getSync(o));
+  if (n && t.includes(n)) return n;
+  if (typeof window < `u`) {
+    let e = u(window.__MD_BOOT_LOCALE__);
+    if (e && t.includes(e)) return e;
+  }
+  return d() ?? `zh-CN`;
+}
+function m(e) {
+  (document.documentElement.lang = e), (document.title = a(`meta.title`));
+  let t = document.querySelector(`meta[name="description"]`);
+  t && t.setAttribute(`content`, a(`meta.description`));
+}
+function h(e) {
+  try {
+    localStorage.setItem(o, e);
+  } catch {}
+}
+function g(t) {
+  let n = e();
+  typeof n.global.locale == `string`
+    ? (n.global.locale = t)
+    : (n.global.locale.value = t);
+}
+var _ = l(`locale`, () => {
+  let t = s.reactive(o, p());
+  c(
+    t,
+    (r) => {
+      let i = () => {
+        t.value === r && (g(r), m(r), h(r));
+      };
+      i(), n(e(), r).then(i);
+    },
+    { immediate: !0 }
+  );
+  let r = f();
+  r && t.value !== r && (t.value = r);
+  async function a(r) {
+    await n(e(), r), (t.value = r);
+  }
+  async function l() {
+    await a(i(t.value));
+  }
+  return { locale: t, setLocale: a, cycleLocale: l };
+});
+export { u as i, p as n, f as r, _ as t };

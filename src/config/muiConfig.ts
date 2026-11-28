@@ -62,6 +62,18 @@ export function getCategoryAccent(
             soft: '#ECF8F5',
             border: '#BCE4DC'
           };
+    case 'audio':
+      return isDark
+        ? {
+            main: '#B79CEF',
+            soft: 'rgba(183, 156, 239, 0.14)',
+            border: 'rgba(183, 156, 239, 0.30)'
+          }
+        : {
+            main: '#6D4FA3',
+            soft: '#F3EFFA',
+            border: '#DACFF0'
+          };
     case 'string':
     default:
       return isDark

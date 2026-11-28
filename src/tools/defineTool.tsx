@@ -21,7 +21,7 @@ export interface ToolMeta {
   };
 }
 
-export type ToolCategory = 'string' | 'image-generic' | 'pdf';
+export type ToolCategory = 'string' | 'image-generic' | 'pdf' | 'audio';
 
 export interface DefinedTool {
   type: ToolCategory;

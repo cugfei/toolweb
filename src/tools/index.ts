@@ -1,5 +1,6 @@
 import { stringTools } from '../pages/tools/string';
 import { imageTools } from '../pages/tools/image';
+import { audioTools } from '../pages/tools/audio';
 import { DefinedTool, ToolCategory, UserType } from './defineTool';
 import { capitalizeFirstLetter } from '@utils/string';
 import { Entries } from 'type-fest';
@@ -8,11 +9,17 @@ import { pdfTools } from '../pages/tools/pdf';
 import { TFunction } from 'i18next';
 import { FullI18nKey, I18nNamespaces } from '../i18n';
 
-const toolCategoriesOrder: ToolCategory[] = ['pdf', 'image-generic', 'string'];
+const toolCategoriesOrder: ToolCategory[] = [
+  'pdf',
+  'image-generic',
+  'string',
+  'audio'
+];
 export const tools: DefinedTool[] = [
   ...pdfTools,
   ...imageTools,
-  ...stringTools
+  ...stringTools,
+  ...audioTools
 ];
 const categoriesConfig: {
   type: ToolCategory;
@@ -37,6 +44,12 @@ const categoriesConfig: {
     icon: 'solar:text-bold-duotone',
     value: 'translation:categories.string.description',
     title: 'translation:categories.string.title'
+  },
+  {
+    type: 'audio',
+    icon: 'mdi:microphone-message',
+    value: 'translation:categories.audio.description',
+    title: 'translation:categories.audio.title'
   }
 ];
 const CATEGORIES_USER_TYPES_MAPPINGS: Partial<Record<ToolCategory, UserType>> =

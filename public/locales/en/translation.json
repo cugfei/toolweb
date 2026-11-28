@@ -23,7 +23,11 @@
       "description": "Word count, dedupe, find and replace, compare texts and extract emails."
     },
     "seeAll": "See all",
-    "try": "Try {{title}}"
+    "try": "Try {{title}}",
+    "audio": {
+      "title": "Audio Tools",
+      "description": "Transcribe interviews and recordings locally in your browser"
+    }
   },
   "commandPalette": {
     "placeholder": "Type a tool name or keyword…",
@@ -77,7 +81,8 @@
     "personas": {
       "pdf": "Document Flow",
       "image": "Image Studio",
-      "text": "Text & Copy"
+      "text": "Text & Copy",
+      "audio": "Interview Flow"
     }
   },
   "inputFooter": {

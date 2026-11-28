@@ -1,0 +1,7 @@
+{
+  "transcribe": {
+    "title": "录音转文字",
+    "description": "把采访录音、会议录音转成文字。基于本地内置的 Whisper 语音模型在浏览器里转写，录音不会上传到任何服务器，适合记者整理采访素材。",
+    "shortDescription": "采访录音本地转文字（内置 Whisper 模型）"
+  }
+}

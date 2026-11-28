@@ -424,5 +424,10 @@
     "title": "中文排版清洗",
     "description": "一键规范中文稿件排版：中英文加空格、半角标点转全角、省略号规范、清除零宽字符、压缩空行、统一引号。",
     "shortDescription": "一键规范中文稿件排版：空格、标点、不可见字符"
+  },
+  "mdEditor": {
+    "title": "公众号排版（Markdown）",
+    "description": "内置 Markdown 公众号排版编辑器（基于 doocs/md），本地运行，排版后一键复制到公众号后台。",
+    "shortDescription": "Markdown 一键排版成公众号样式"
   }
 }

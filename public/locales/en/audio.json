@@ -1,0 +1,7 @@
+{
+  "transcribe": {
+    "title": "Speech to Text (Interview Transcription)",
+    "description": "Transcribe interview recordings to text with a local Whisper model in your browser. No upload.",
+    "shortDescription": "采访录音本地转文字（内置 Whisper 模型）"
+  }
+}

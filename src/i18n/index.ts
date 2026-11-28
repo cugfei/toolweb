@@ -6,6 +6,7 @@ export const validNamespaces = [
   'string',
   'pdf',
   'image',
+  'audio',
   'translation'
 ] as const satisfies readonly Namespace[];
 

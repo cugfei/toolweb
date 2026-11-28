@@ -54,6 +54,11 @@ const WORKFLOW_GROUPS = [
       'string/cn-typography',
       'string/zh-converter'
     ]
+  },
+  {
+    key: 'audio',
+    categoryType: 'audio' as ToolCategory,
+    paths: ['audio/transcribe']
   }
 ] as const;
 
@@ -158,7 +163,7 @@ export default function Categories() {
               .filter(Boolean);
 
             return (
-              <Grid item xs={12} md={4} key={group.key}>
+              <Grid item xs={12} sm={6} md={3} key={group.key}>
                 <Box
                   sx={{
                     height: '100%',

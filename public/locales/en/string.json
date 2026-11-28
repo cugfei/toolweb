@@ -504,5 +504,10 @@
     "title": "Chinese Typography Cleaner",
     "description": "Normalize Chinese text typography: CJK-latin spacing, full-width punctuation, ellipsis, invisible characters, blank lines and quote style.",
     "shortDescription": "一键规范中文稿件排版：空格、标点、不可见字符"
+  },
+  "mdEditor": {
+    "title": "WeChat Article Formatter (Markdown)",
+    "description": "Built-in Markdown editor for WeChat official account formatting, based on doocs/md, runs fully locally.",
+    "shortDescription": "Markdown 一键排版成公众号样式"
   }
 }
