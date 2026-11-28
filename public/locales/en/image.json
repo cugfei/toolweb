@@ -388,5 +388,15 @@
       "longDescription": "An image watermark tool lets you add customizable text watermarks to one or more images. You can automatically use each image's filename as the watermark or apply the same custom text to every image. Watermarks help protect your work, identify ownership, promote your brand, and organize image collections. Customize the font size, opacity, color, and position while preserving the original image quality.",
       "title": "What is Watermark Images ?"
     }
+  },
+  "gridSplit": {
+    "title": "Grid Split (Nine-Grid)",
+    "description": "Split an image into equal tiles (3×3 by default) for WeChat Moments nine-grid posts, with optional center square crop.",
+    "shortDescription": "把图片切成九宫格等多块小图，适合朋友圈组图"
+  },
+  "stitch": {
+    "title": "Stitch Long Image",
+    "description": "Stitch multiple images vertically or horizontally into one long image, with width alignment, gap and background options.",
+    "shortDescription": "多张图片按顺序拼成一张长图"
   }
 }

@@ -9,9 +9,11 @@ import { tool as stringEmailExtractor } from './email-extractor/meta';
 import { tool as stringSensitiveCheck } from './sensitive-check/meta';
 import { tool as stringPinyin } from './pinyin/meta';
 import { tool as stringZhConverter } from './zh-converter/meta';
+import { tool as stringCnTypography } from './cn-typography/meta';
 
 export const stringTools = [
   stringSensitiveCheck,
+  stringCnTypography,
   stringStatistic,
   stringZhConverter,
   stringPinyin,

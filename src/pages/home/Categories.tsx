@@ -39,10 +39,10 @@ const WORKFLOW_GROUPS = [
     key: 'image',
     categoryType: 'image-generic' as ToolCategory,
     paths: [
+      'image-generic/grid-split',
+      'image-generic/stitch',
       'image-generic/compress',
-      'image-generic/resize',
-      'image-generic/crop',
-      'image-generic/watermark'
+      'image-generic/crop'
     ]
   },
   {
@@ -51,8 +51,8 @@ const WORKFLOW_GROUPS = [
     paths: [
       'string/statistics',
       'string/sensitive-check',
-      'string/zh-converter',
-      'string/pinyin'
+      'string/cn-typography',
+      'string/zh-converter'
     ]
   }
 ] as const;

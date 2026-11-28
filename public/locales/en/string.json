@@ -499,5 +499,10 @@
     "description": "中文繁简互转，支持通用繁体、台湾正体、香港繁体，繁转简自动处理地区用词。",
     "shortDescription": "繁简中文互转，支持台湾/香港用字标准",
     "longDescription": "基于 OpenCC 词库的繁简转换：简体可转为通用繁体、台湾正体或香港繁体；繁体转简体时自动做地区词汇转换（軟體→软体、滑鼠→鼠标、記憶體→记忆体）。词典内置，浏览器本地运行，文本不会上传。"
+  },
+  "cnTypography": {
+    "title": "Chinese Typography Cleaner",
+    "description": "Normalize Chinese text typography: CJK-latin spacing, full-width punctuation, ellipsis, invisible characters, blank lines and quote style.",
+    "shortDescription": "一键规范中文稿件排版：空格、标点、不可见字符"
   }
 }
