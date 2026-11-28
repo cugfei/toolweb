@@ -12,7 +12,6 @@ import { darkTheme, lightTheme } from '../config/muiConfig';
 import ScrollToTopButton from './ScrollToTopButton';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '../i18n';
-import { UserTypeFilterProvider } from 'providers/UserTypeFilterProvider';
 
 export type Mode = 'dark' | 'light' | 'system';
 
@@ -58,8 +57,7 @@ function App() {
           }}
         >
           <CustomSnackBarProvider>
-            <UserTypeFilterProvider>
-              <BrowserRouter>
+            <BrowserRouter>
                 <Navbar
                   mode={mode}
                   onChangeMode={() => {
@@ -71,7 +69,6 @@ function App() {
                   <AppRoutes />
                 </Suspense>
               </BrowserRouter>
-            </UserTypeFilterProvider>
           </CustomSnackBarProvider>
         </SnackbarProvider>
         <ScrollToTopButton />

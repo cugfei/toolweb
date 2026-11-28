@@ -66,7 +66,7 @@
     "resultTitle": "连接文本",
     "shortDescription": "使用指定的分隔符连接文本元素",
     "textMergedOptions": "文本合并选项",
-    "title": "加入文本",
+    "title": "合并文本",
     "toolInfo": {
       "description": "使用此工具，您可以将文本的各个部分连接在一起。它接收一个以换行符分隔的文本值列表，并将它们合并在一起。您可以设置合并文本各部分之间的字符。此外，您还可以忽略所有空行，并删除所有行末的空格和制表符。Textabulous！",
       "title": "什么是文本连接器？"
@@ -119,8 +119,8 @@
   },
   "removeDuplicateLines": {
     "description": "在左侧的输入表单中加载文本，即可立即在输出区域获得无重复行的文本。功能强大、免费且快速。加载文本行 – 获取独特的文本行",
-    "shortDescription": "快速删除文本中所有重复的行",
-    "title": "删除重复的行"
+    "shortDescription": "删除文本中重复的行",
+    "title": "去除重复行"
   },
   "repeat": {
     "delimiterDescription": "输出副本的分隔符。",
@@ -149,7 +149,7 @@
     "shortDescription": "逐个字符地反转任何文本",
     "skipEmptyLines": "跳过空行",
     "skipEmptyLinesDescription": "输出中的空行将被删除",
-    "title": "撤销",
+    "title": "文本反转",
     "trimWhitespace": "修剪空格",
     "trimWhitespaceDescription": "删除每行的前导和尾随空格"
   },
@@ -197,7 +197,7 @@
     "splitSeparatorOptions": "拆分分隔符选项",
     "symbolDescription": "用于将文本拆分成多个部分的字符。（默认为空格。）",
     "symbolTitle": "使用符号进行拆分",
-    "title": "分裂"
+    "title": "拆分文本"
   },
   "statistic": {
     "characterFrequencyAnalysis": "字频分析",
@@ -210,9 +210,9 @@
     "resultTitle": "文本统计",
     "sentenceDelimitersDescription": "输入用于分隔您语言中的句子的自定义字符（以逗号分隔）或将其留空作为默认设置。",
     "sentenceDelimitersPlaceholder": "例如。，！，？，...",
-    "shortDescription": "获取有关文本的统计数据",
+    "shortDescription": "统计字符、单词、行数及词频",
     "statisticsOptions": "统计选项",
-    "title": "文本统计",
+    "title": "字数统计",
     "toolInfo": {
       "description": "该工具允许您分析文本并生成全面的统计数据，包括字符数、字数、行数以及字符和单词的频率分析。",
       "title": "什么是 {{title}}？"
@@ -235,7 +235,7 @@
     "searchPatternDescription": "输入您想要替换的文本模式。",
     "searchText": "搜索文本",
     "shortDescription": "快速替换内容中的文本",
-    "title": "文本替换器",
+    "title": "文本替换",
     "toolInfo": {
       "description": "使用这款基于浏览器的简单工具，轻松替换内容中的特定文本。只需输入文本，设置要替换的文本和替换值，即可立即获取更新版本。",
       "title": "文本替换器"
@@ -297,7 +297,7 @@
     "inputTitle": "输入文本",
     "resultTitle": "大写文本",
     "shortDescription": "将文本转换为大写",
-    "title": "转换为大写"
+    "title": "大小写转换"
   },
   "urlDecode": {
     "inputTitle": "输入字符串（URL 转义）",
@@ -323,5 +323,11 @@
       "shortDescription": "快速对字符串进行 URL 转义。",
       "title": "字符串 URL 编码器"
     }
+  },
+  "textCompare": {
+    "title": "文本比较",
+    "description": "比较两段文本的差异，不同之处将高亮显示。",
+    "shortDescription": "对比两段文本并高亮差异",
+    "longDescription": "此工具逐行比较两段文本，清晰展示新增、删除和修改的内容，适合核对修改前后的稿件差异。"
   }
 }

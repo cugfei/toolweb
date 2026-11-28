@@ -1,6 +1,4 @@
 import { InitialValuesType } from './type';
-import { runFFmpegTask } from 'lib/ffmpeg';
-import { fetchFile } from '@ffmpeg/util';
 import { getFileExtension } from '@utils/file';
 
 export const processImage = async (
@@ -45,33 +43,46 @@ export const processImage = async (
     }
   }
 
-  // For non-SVG images, use FFmpeg
-  return runFFmpegTask(async ({ ffmpeg, tempFile }) => {
+  // For non-SVG images, rotate via canvas (transparent background preserved)
+  const blobURL = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = blobURL;
+    await img.decode();
+
+    const radians = (Number(rotateAngle) * Math.PI) / 180;
+    const sin = Math.abs(Math.sin(radians));
+    const cos = Math.abs(Math.cos(radians));
+
+    const newWidth = Math.round(img.width * cos + img.height * sin);
+    const newHeight = Math.round(img.width * sin + img.height * cos);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = newWidth;
+    canvas.height = newHeight;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    ctx.translate(newWidth / 2, newHeight / 2);
+    ctx.rotate(radians);
+    ctx.drawImage(img, -img.width / 2, -img.height / 2);
+
     const extension = getFileExtension(file.name) ?? 'png';
+    const outputType =
+      file.type === 'image/jpeg' || file.type === 'image/jpg'
+        ? 'image/jpeg'
+        : 'image/png';
+    const outputName = `rotated_${file.name.replace(/\.[^/.]+$/, '')}.${outputType === 'image/jpeg' ? 'jpg' : extension === 'jpg' || extension === 'jpeg' ? 'jpg' : 'png'}`;
 
-    const inputName = tempFile(`.${extension}`);
-    const outputName = tempFile('.png');
-
-    await ffmpeg.writeFile(inputName, await fetchFile(file));
-
-    const radians = `${Number(rotateAngle)}*PI/180`;
-
-    await ffmpeg.exec([
-      '-i',
-      inputName,
-      '-vf',
-      `rotate=${radians}:ow=rotw(${radians}):oh=roth(${radians}):fillcolor=none`,
-      outputName
-    ]);
-
-    const data = await ffmpeg.readFile(outputName);
-
-    return new File(
-      [new Uint8Array(data as Uint8Array)],
-      `rotated_${file.name.replace(/\.[^/.]+$/, '.png')}`,
-      {
-        type: 'image/png'
-      }
-    );
-  });
+    return await new Promise<File | null>((resolve) => {
+      canvas.toBlob((blob) => {
+        resolve(blob ? new File([blob], outputName, { type: outputType }) : null);
+      }, outputType);
+    });
+  } catch (error) {
+    console.error('Error rotating image:', error);
+    return null;
+  } finally {
+    URL.revokeObjectURL(blobURL);
+  }
 };

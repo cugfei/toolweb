@@ -21,21 +21,7 @@ export interface ToolMeta {
   };
 }
 
-export type ToolCategory =
-  | 'string'
-  | 'image-generic'
-  | 'png'
-  | 'number'
-  | 'gif'
-  | 'list'
-  | 'json'
-  | 'time'
-  | 'csv'
-  | 'video'
-  | 'pdf'
-  | 'audio'
-  | 'xml'
-  | 'converters';
+export type ToolCategory = 'string' | 'image-generic' | 'pdf';
 
 export interface DefinedTool {
   type: ToolCategory;

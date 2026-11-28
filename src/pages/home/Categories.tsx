@@ -9,7 +9,6 @@ import { categoriesColors } from 'config/uiConfig';
 import { Icon } from '@iconify/react';
 import { useTranslation } from 'react-i18next';
 import { getI18nNamespaceFromToolCategory } from '@utils/string';
-import { useUserTypeFilter } from '../../providers/UserTypeFilterProvider';
 
 type ArrayElement<ArrayType extends readonly unknown[]> =
   ArrayType extends readonly (infer ElementType)[] ? ElementType : never;
@@ -114,9 +113,8 @@ const SingleCategory = function ({
 };
 
 export default function Categories() {
-  const { selectedUserTypes } = useUserTypeFilter();
   const { t } = useTranslation();
-  const categories = getToolsByCategory(selectedUserTypes, t);
+  const categories = getToolsByCategory([], t);
 
   return (
     <Grid width={'80%'} container spacing={2}>

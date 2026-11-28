@@ -1,5 +1,5 @@
 import { InitialValuesType } from './types';
-import { TopItemsList } from '../../list/find-most-popular/service';
+import { TopItemsList } from '../word-frequency/service';
 
 function countLines(text: string, options: InitialValuesType): number {
   const numberofLines = options.emptyLines

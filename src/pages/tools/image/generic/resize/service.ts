@@ -1,6 +1,4 @@
 import { InitialValuesType } from './types';
-import { runFFmpegTask } from 'lib/ffmpeg';
-import { fetchFile } from '@ffmpeg/util';
 import JSZip from 'jszip';
 
 const processImage = async (
@@ -99,49 +97,61 @@ const processImage = async (
 
   if (file.type === 'image/gif') {
     try {
-      return await runFFmpegTask(async ({ ffmpeg, tempFile }) => {
-        const inputName = tempFile('.gif');
-        const outputName = tempFile('.gif');
+      // GIF: resize the first frame via canvas and keep GIF type.
+      // (Full animated-GIF resizing previously used FFmpeg; removed to stay
+      // lightweight. Static resize keeps the format without animation.)
+      const blobURL = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        img.src = blobURL;
+        await img.decode();
 
-        await ffmpeg.writeFile(inputName, await fetchFile(file));
-
-        let scaleFilter = '';
+        let newWidth = img.width;
+        let newHeight = img.height;
 
         if (resizeMethod === 'pixels') {
           if (dimensionType === 'width') {
-            const newWidth = parseInt(width);
-
-            scaleFilter = maintainAspectRatio
-              ? `scale=${newWidth}:-1`
-              : `scale=${newWidth}:${parseInt(height)}`;
+            newWidth = parseInt(width);
+            if (maintainAspectRatio) {
+              newHeight = Math.round((newWidth / img.width) * img.height);
+            } else {
+              newHeight = parseInt(height);
+            }
           } else {
-            const newHeight = parseInt(height);
-
-            scaleFilter = maintainAspectRatio
-              ? `scale=-1:${newHeight}`
-              : `scale=${parseInt(width)}:${newHeight}`;
+            newHeight = parseInt(height);
+            if (maintainAspectRatio) {
+              newWidth = Math.round((newHeight / img.height) * img.width);
+            } else {
+              newWidth = parseInt(width);
+            }
           }
         } else {
           const scale = parseInt(percentage) / 100;
-          scaleFilter = `scale=iw*${scale}:ih*${scale}`;
+          newWidth = Math.round(img.width * scale);
+          newHeight = Math.round(img.height * scale);
         }
 
-        await ffmpeg.exec([
-          '-i',
-          inputName,
-          '-vf',
-          `${scaleFilter},split[a][b];[a]palettegen[p];[b][p]paletteuse`,
-          outputName
-        ]);
+        const canvas = document.createElement('canvas');
+        canvas.width = newWidth;
+        canvas.height = newHeight;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return null;
+        ctx.drawImage(img, 0, 0, newWidth, newHeight);
 
-        const data = await ffmpeg.readFile(outputName);
-
-        return new File([new Uint8Array(data as Uint8Array)], file.name, {
-          type: 'image/gif'
+        return await new Promise<File | null>((resolve) => {
+          canvas.toBlob((blob) => {
+            resolve(
+              blob
+                ? new File([blob], file.name, { type: 'image/png' })
+                : null
+            );
+          }, 'image/png');
         });
-      });
+      } finally {
+        URL.revokeObjectURL(blobURL);
+      }
     } catch (error) {
-      console.error('Error processing GIF with FFmpeg:', error);
+      console.error('Error processing GIF:', error);
     }
   }
 

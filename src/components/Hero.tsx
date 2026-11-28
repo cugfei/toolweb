@@ -25,7 +25,6 @@ import {
   toggleBookmarked
 } from '@utils/bookmark';
 import IconButton from '@mui/material/IconButton';
-import { useUserTypeFilter } from '../providers/UserTypeFilterProvider';
 
 const GroupHeader = styled('div')(({ theme }) => ({
   position: 'sticky',
@@ -51,7 +50,6 @@ export default function Hero() {
   const { t } = useTranslation(validNamespaces);
   const [inputValue, setInputValue] = useState<string>('');
   const theme = useTheme();
-  const { selectedUserTypes } = useUserTypeFilter();
   const [filteredTools, setFilteredTools] = useState<DefinedTool[]>(tools);
   const [bookmarkedToolPaths, setBookmarkedToolPaths] = useState<string[]>(
     getBookmarkedToolPaths()
@@ -60,40 +58,40 @@ export default function Hero() {
 
   const exampleTools: ToolInfo[] = [
     {
-      label: 'translation:hero.examples.createTransparentImage',
-      url: '/image-generic/create-transparent'
+      label: 'pdf:mergePdf.title',
+      url: '/pdf/merge-pdf'
     },
     {
-      label: 'translation:hero.examples.prettifyJson',
-      url: '/json/prettify'
+      label: 'pdf:compressPdf.title',
+      url: '/pdf/compress-pdf'
     },
     {
-      label: 'translation:hero.examples.changeGifSpeed',
-      url: '/gif/change-speed'
+      label: 'pdf:convertToPdf.title',
+      url: '/pdf/convert-to-pdf'
     },
     {
-      label: 'translation:hero.examples.sortList',
-      url: '/list/sort'
+      label: 'image:compress.title',
+      url: '/image-generic/compress'
     },
     {
-      label: 'translation:hero.examples.compressPng',
-      url: '/png/compress-png'
+      label: 'image:crop.title',
+      url: '/image-generic/crop'
     },
     {
-      label: 'translation:hero.examples.splitText',
-      url: '/string/split'
+      label: 'image:resize.title',
+      url: '/image-generic/resize'
     },
     {
-      label: 'translation:hero.examples.splitPdf',
-      url: '/pdf/split-pdf'
+      label: 'string:statistic.title',
+      url: '/string/statistic'
     },
     {
-      label: 'translation:hero.examples.trimVideo',
-      url: '/video/trim'
+      label: 'string:removeDuplicateLines.title',
+      url: '/string/remove-duplicate-lines'
     },
     {
-      label: 'translation:hero.examples.calculateNumberSum',
-      url: '/number/sum'
+      label: 'string:textReplacer.title',
+      url: '/string/text-replacer'
     }
   ];
 
@@ -102,7 +100,7 @@ export default function Hero() {
     newInputValue: string
   ) => {
     setInputValue(newInputValue);
-    setFilteredTools(filterTools(tools, newInputValue, selectedUserTypes, t));
+    setFilteredTools(filterTools(tools, newInputValue, [], t));
   };
 
   const toolsMap = new Map<string, ToolInfo>();

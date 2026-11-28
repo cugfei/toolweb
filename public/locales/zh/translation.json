@@ -1,16 +1,4 @@
 {
-  "audio": {
-    "changeSpeed": {
-      "description": "更改音频文件的播放速度。在保持音调不变的情况下加快或减慢音频速度。",
-      "name": "更改音频速度",
-      "shortDescription": "更改音频文件的速度"
-    },
-    "extractAudio": {
-      "description": "从视频文件中提取音轨并将其保存为您选择的格式（AAC、MP3、WAV）的单独音频文件。",
-      "name": "提取音频",
-      "shortDescription": "将视频文件（MP4、MOV 等）中的音频提取为 AAC、MP3 或 WAV。"
-    }
-  },
   "baseFileInput": {
     "copyFailed": "复制失败： {{error}}",
     "dropFileHere": "放下你的 {{type}} 这里",
@@ -18,75 +6,24 @@
     "selectFileDescription": "单击此处选择一个 {{type}} 在您的设备上，按 Ctrl+V 使用 {{type}} 从剪贴板中，或从桌面拖放文件"
   },
   "categories": {
-    "audio": {
-      "description": "处理音频的工具——从视频中提取音频、调整音频速度、合并多个音频文件等等。",
-      "title": "音频工具"
-    },
-    "converters": {
-      "description": "用于在不同格式之间转换数据的工具 — 转换图片、音频、视频、文本等。",
-      "title": "转换工具"
-    },
-    "csv": {
-      "description": "处理 CSV 文件的工具 - 将 CSV 转换为不同的格式、操作 CSV 数据、验证 CSV 结构以及有效地处理 CSV 文件。",
-      "title": "CSV 工具"
-    },
-    "gif": {
-      "description": "处理 GIF 动画的工具 - 创建透明 GIF、提取 GIF 帧、向 GIF 添加文本、裁剪、旋转、反转 GIF 等等。",
-      "title": "GIF工具"
-    },
     "image-generic": {
-      "description": "处理图片的工具——压缩、调整大小、裁剪、转换为 JPG、旋转、删除背景等等。",
-      "title": "图像工具"
-    },
-    "json": {
-      "description": "处理 JSON 数据结构的工具——美化和缩小 JSON 对象、展平 JSON 数组、字符串化 JSON 值、分析数据等等",
-      "title": "JSON 工具"
-    },
-    "list": {
-      "description": "处理列表的工具——排序、反转、随机化列表、查找唯一和重复的列表项、更改列表项分隔符等等。",
-      "title": "列表工具"
-    },
-    "number": {
-      "description": "处理数字的工具——生成数字序列、将数字转换为文字、将文字转换为数字、排序、舍入、因式分解等等。",
-      "title": "数字工具"
+      "title": "图片工具",
+      "description": "压缩、调整尺寸、裁剪、旋转、加水印、图片转 PDF 等图片处理工具。"
     },
     "pdf": {
-      "description": "处理 PDF 文件的工具 - 从 PDF 中提取文本、将 PDF 转换为其他格式、操作 PDF 等等。",
-      "title": "PDF工具"
-    },
-    "png": {
-      "description": "处理 PNG 图像的工具 - 将 PNG 转换为 JPG、创建透明 PNG、更改 PNG 颜色、裁剪、旋转、调整 PNG 大小等等。",
-      "title": "PNG工具"
+      "title": "PDF 工具",
+      "description": "合并、拆分、压缩、旋转、加密 PDF，以及图片转 PDF、PDF 转 PNG。"
     },
     "seeAll": "查看全部 {{title}}",
     "string": {
-      "description": "处理文本的工具——将文本转换为图像、查找和替换文本、将文本拆分成片段、连接文本行、重复文本等等。",
-      "title": "文本工具"
+      "title": "文本工具",
+      "description": "字数统计、文本清洗、去重、查找替换、文本比较等文本处理工具。"
     },
-    "time": {
-      "description": "处理时间和日期的工具——计算时差、在时区之间转换、格式化日期、生成日期序列等等。",
-      "title": "时间工具"
-    },
-    "try": "尝试 {{title}}",
-    "video": {
-      "description": "处理视频的工具——从视频中提取帧、从视频创建 GIF、将视频转换为不同的格式等等。",
-      "title": "视频工具"
-    },
-    "xml": {
-      "description": "处理 XML 数据结构的工具 - 查看器、美化器、验证器等等",
-      "title": "XML 工具"
-    }
-  },
-  "csv": {
-    "findIncompleteCsvRecords": {
-      "description": "只需将您的 CSV 文件上传到下方表单，此工具就会自动检查所有行或列是否均缺失值。在工具选项中，您可以调整输入文件格式（指定分隔符、引号和注释符）。此外，您还可以启用空值检查、跳过空行，以及设置输出中错误消息的数量限制。",
-      "name": "查找不完整的 CSV 记录",
-      "shortDescription": "快速查找 CSV 中缺少值的行和列。"
-    }
+    "try": "尝试 {{title}}"
   },
   "hero": {
-    "brand": "OmniTools",
-    "description": "使用 OmniTools 提升您的工作效率，这是一款快速完成任务的终极工具包！数千个用户友好的实用程序，可直接通过浏览器编辑图像、文本、列表和数据。",
+    "brand": "工具箱",
+    "description": " Office 常用文件处理工具：PDF 合并拆分压缩、图片压缩裁剪、文本统计清洗。所有处理均在您的浏览器本地完成，文件不会上传到任何服务器。",
     "examples": {
       "calculateNumberSum": "计算数字和",
       "changeGifSpeed": "更改 GIF 速度",
@@ -109,40 +46,12 @@
     "copyToClipboard": "复制到剪贴板",
     "importFromFile": "从文件导入"
   },
-  "list": {
-    "group": {
-      "description": "世界上最简单的基于浏览器的列表项分组工具。输入您的列表并指定分组条件，即可将项目按逻辑分组。非常适合分类数据、组织信息或创建结构化列表。支持自定义分隔符和各种分组选项。",
-      "name": "团体",
-      "shortDescription": "按共同属性对列表项进行分组"
-    },
-    "reverse": {
-      "description": "这是一个基于浏览器的超级简单的应用程序，可以反向打印所有列表项。输入项可以用任意符号分隔，并且您还可以更改反向列表项的分隔符。",
-      "name": "撤销",
-      "shortDescription": "快速反转列表"
-    },
-    "sort": {
-      "description": "这是一款基于浏览器的超级简单应用程序，可以对列表中的项目进行排序，并按升序或降序排列。您可以按字母顺序、数字或长度对项目进行排序。您还可以删除重复和空白的项目，以及修剪周围有空格的单个项目。您可以使用任何分隔符分隔输入列表项，也可以使用正则表达式分隔它们。此外，您还可以为排序后的输出列表创建新的分隔符。",
-      "name": "种类",
-      "shortDescription": "快速对列表进行排序"
-    }
-  },
   "navbar": {
     "buyMeACoffee": "请我喝杯咖啡",
     "hireMe": "雇用我",
     "home": "家",
-    "tools": "工具"
-  },
-  "number": {
-    "generate": {
-      "description": "在浏览器中快速计算整数列表。要获取列表，只需指定第一个整数，并在下方选项中更改值和总数，此实用程序就会生成相应数量的整数。",
-      "name": "生成数字",
-      "shortDescription": "在浏览器中快速计算整数列表"
-    },
-    "sum": {
-      "description": "这是一款基于浏览器的超级简单的求和应用程序。输入的数字可以用任意符号分隔，并且您还可以更改求和结果的分隔符。",
-      "name": "总和数",
-      "shortDescription": "快速对数字列表求和"
-    }
+    "tools": "工具",
+    "helpTranslate": "帮助翻译"
   },
   "numericInputWithUnit": {
     "unit": "单元"
@@ -221,7 +130,8 @@
     "result": "结果"
   },
   "toolHeader": {
-    "seeExamples": "查看示例"
+    "seeExamples": "查看示例",
+    "allTools": "全部工具"
   },
   "toolLayout": {
     "allToolsTitle": "全部 {{type}}"
@@ -235,7 +145,10 @@
   "toolMultipleInput": {
     "deleteFile": "删除文件",
     "inputTitle": "输入 {{type}}",
-    "noFilesSelected": "未选择任何文件"
+    "noFilesSelected": "未选择任何文件",
+    "selectFilesDescription": "点击选择文件，或直接拖拽到此处",
+    "dropFilesHere": "将文件拖放到这里",
+    "invalidFileType": "文件类型不支持，请选择受支持的文件格式。"
   },
   "toolOptions": {
     "title": "工具选项"
@@ -259,5 +172,8 @@
   "userTypes": {
     "developers": "开发人员",
     "generalUsers": "普通用户"
+  },
+  "header": {
+    "allTools": "全部工具"
   }
 }

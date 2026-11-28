@@ -5,18 +5,9 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 
 export const validNamespaces = [
   'string',
-  'number',
-  'video',
-  'list',
-  'json',
-  'time',
-  'csv',
   'pdf',
-  'audio',
-  'xml',
-  'translation',
   'image',
-  'converters'
+  'translation'
 ] as const satisfies readonly Namespace[];
 
 export type I18nNamespaces = (typeof validNamespaces)[number];
@@ -29,20 +20,8 @@ i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    supportedLngs: [
-      'en',
-      'de',
-      'es',
-      'fr',
-      'pt',
-      'ja',
-      'hi',
-      'nl',
-      'ru',
-      'uk',
-      'zh'
-    ],
-    fallbackLng: 'en',
+    supportedLngs: ['en', 'zh'],
+    fallbackLng: 'zh',
     interpolation: {
       escapeValue: false // react already safes from xss => https://www.i18next.com/translation-function/interpolation#unescape
     },
@@ -50,6 +29,8 @@ i18n
       loadPath: '/locales/{{lng}}/{{ns}}.json'
     },
     detection: {
+      // Always start in Chinese unless the user explicitly switched.
+      order: ['localStorage'],
       lookupLocalStorage: 'lang',
       caches: ['localStorage'] // cache the detected lang back to localStorage
     }

@@ -126,10 +126,8 @@ export const getI18nNamespaceFromToolCategory = (
   category: ToolCategory
 ): I18nNamespaces => {
   // Map image-related categories to 'image'
-  if (['png', 'image-generic'].includes(category)) {
+  if (['image-generic'].includes(category)) {
     return 'image';
-  } else if (['gif'].includes(category)) {
-    return 'video';
   }
   // Use type guard to check if category is a valid I18nNamespaces
   if (isValidI18nNamespace(category)) {
