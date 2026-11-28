@@ -4,11 +4,12 @@ import { CustomSnackBarContext } from '../../contexts/CustomSnackBarContext';
 import InputHeader from '../InputHeader';
 import InputFooter from './InputFooter';
 import { useTranslation } from 'react-i18next';
+import { MONO_FONT_STACK, tokens } from 'config/muiConfig';
 
 export default function ToolTextInput({
   value,
   onChange,
-  title = 'Input text',
+  title,
   placeholder
 }: {
   title?: string;
@@ -16,7 +17,7 @@ export default function ToolTextInput({
   onChange: (value: string) => void;
   placeholder?: string;
 }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation('translation');
   const { showSnackBar } = useContext(CustomSnackBarContext);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -56,15 +57,23 @@ export default function ToolTextInput({
         rows={10}
         placeholder={placeholder || t('toolTextInput.placeholder')}
         sx={{
-          '&.MuiTextField-root': {
-            backgroundColor: 'background.paper'
+          '& .MuiOutlinedInput-root': {
+            backgroundColor: 'background.paper',
+            borderRadius: `${tokens.radius.md}px`,
+            fontFamily: MONO_FONT_STACK,
+            fontSize: 13.5,
+            lineHeight: 1.65
           }
         }}
         inputProps={{
           'data-testid': 'text-input'
         }}
       />
-      <InputFooter handleCopy={handleCopy} handleImport={handleImportClick} />
+      <InputFooter
+        handleCopy={handleCopy}
+        handleImport={handleImportClick}
+        handleClear={value ? () => onChange('') : undefined}
+      />
       <input
         type="file"
         accept="*"

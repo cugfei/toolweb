@@ -25,4 +25,17 @@ describe('compressImages', () => {
       expect.objectContaining({ preserveExif: true })
     );
   });
+
+  it('never uses the CDN-backed web worker so it works offline', async () => {
+    const input = new File(['original'], 'photo.jpg', {
+      type: 'image/jpeg'
+    });
+
+    await compressImages([input], { maxFileSizeInMB: 1, quality: 80 });
+
+    expect(imageCompression).toHaveBeenCalledWith(
+      input,
+      expect.objectContaining({ useWebWorker: false })
+    );
+  });
 });

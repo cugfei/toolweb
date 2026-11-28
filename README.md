@@ -1,208 +1,45 @@
-<div align="center">
-        <img src="src/assets/logo.png" width="220" />
-        <br /><br />
-<a href="https://trendshift.io/repositories/13055" target="_blank"><img src="https://trendshift.io/api/badge/repositories/13055" alt="iib0011%2Fomni-tools | Trendshift" style="width: 200px;" width="200"/></a>
-   <br /><br />
-<a href="https://github.com/iib0011/omni-tools/releases">
-          <img src="https://img.shields.io/badge/version-0.6.0-blue?style=for-the-badge" />
-        </a>
-        <a href="https://hub.docker.com/r/iib0011/omni-tools">
-          <img src="https://img.shields.io/docker/pulls/iib0011/omni-tools?style=for-the-badge&logo=docker" />
-        </a>
-        <a href="https://github.com/iib0011">
-          <img src="https://img.shields.io/github/stars/iib0011/omni-tools?style=for-the-badge&logo=github" />
-        </a>
-        <a href="https://github.com/iib0011/omni-tools/blob/main/LICENSE">
-          <img src="https://img.shields.io/github/license/iib0011/omni-tools?style=for-the-badge" />
-        </a>
-        <a href="https://discord.gg/SDbbn3hT4b">
-          <img src="https://img.shields.io/discord/1342971141823664179?label=Discord&style=for-the-badge" />
-        </a>
-        <br /><br />
-</div>
+# 办公工具箱 (Office Toolkit)
 
-Welcome to OmniTools, a self-hosted web app offering a variety of online tools to simplify everyday tasks.
-Whether you are coding, manipulating images/videos, PDFs or crunching numbers, OmniTools has you covered. Please don't
-forget to
-star the repo to support us.
-Here is the [demo](https://omnitools.app) website.
+基于浏览器的 Office 常用文件处理工具：PDF、图片、文本。**所有处理均在本地完成，文件不会上传到任何服务器，可完全离线运行。**
 
-All files are processed entirely on the client side: nothing ever leaves your device.
-Plus, the Docker image is super lightweight at just 28MB, making it fast to deploy and easy to self-host.
+基于 [OmniTools](https://github.com/iib0011/omni-tools)（MIT License）二次开发，面向中文办公场景精简与重构。
 
-![img.png](docs-images/img.png)
+## 功能
 
-## Table of Contents
+| 类别 | 工具 |
+| --- | --- |
+| PDF（7） | 合并、拆分、压缩、旋转、加密、图片转 PDF、PDF 转 PNG |
+| 图片（9） | 压缩、调整尺寸、裁剪、旋转、加水印、透明化、调整透明度、分页拆分、二维码 |
+| 文本（8） | 字数统计、去除重复行、文本替换、拆分、合并、大小写转换、文本比较、邮箱提取 |
 
-- [Features](#features)
-- [Self-host](#self-hostrun)
-- [Contribute](#contribute)
-- [Contact](#contact)
-- [License](#license)
+## 技术要点
 
-## Features
+- **零外网依赖**：图标通过 `scripts/build-icons.mjs` 预打包到 `src/assets/icons.ts`（`@iconify/react/dist/offline`），Ghostscript WASM 本地托管，图片压缩运行在主线程。
+- **中文搜索**：支持中文子串、中英混排（`PDF合并`）和英文模糊匹配，每个工具在 `meta.ts` 的 `keywords` 中维护中文别名。
+- **品牌集中配置**：`src/config/site.ts`。
+- **设计 token**：`src/config/muiConfig.ts`（明/暗主题、圆角、边框、字体栈）。
 
-We strive to offer a variety of tools, including:
-
-### **Image/Video/Audio Tools**
-
-- Image Resizer
-- Image Converter
-- Image Editor
-- Video Trimmer
-- Video Reverser
-- And more...
-
-### **PDF Tools**
-
-- PDF Splitter
-- PDF Merger
-- PDF Editor
-- And more...
-
-### **Text/List Tools**
-
-- Case Converters
-- List Shuffler
-- Text Formatters
-- And more...
-
-### **Date and Time Tools**
-
-- Date Calculators
-- Time Zone Converters
-- And more...
-
-### **Math Tools**
-
-- Generate Prime Numbers
-- Calculate voltage, current, or resistance
-- And more...
-
-### **Data Tools**
-
-- JSON Tools
-- CSV Tools
-- XML Tools
-- And more...
-
-Stay tuned as we continue to expand and improve our collection!
-
-## Self-host/Run
-
-### Docker
+## 开发
 
 ```bash
-docker run -d --name omni-tools --restart unless-stopped -p 8080:80 iib0011/omni-tools:latest
+npm install
+npm run dev          # http://localhost:5173
+npm run typecheck    # tsc --noEmit
+npm test -- --run    # vitest
+npm run lint         # eslint（允许 ≤10 个历史 hooks 警告；lint:strict 为 0 警告）
+npm run build        # 生产构建到 dist/
+npm run icons        # 新增/删除图标名后重新生成本地图标数据
 ```
 
-### Docker Compose
+## 部署
 
-```yaml
-services:
-  omni-tools:
-    image: iib0011/omni-tools:latest
-    container_name: omni-tools
-    restart: unless-stopped
-    ports:
-      - "8080:80"
-
-```
-
-## Contribute
-
-This is a React Project with Typescript Material UI. We use icons from [Iconify](https://icon-sets.iconify.design)
-
-### Project setup
+`dist/` 为纯静态文件，可部署到任意静态托管或内部服务器。SPA 路由需要将未知路径回退到 `index.html`（见 `public/_redirects`、`Dockerfile` 中的 Nginx 配置）。
 
 ```bash
-git clone https://github.com/iib0011/omni-tools.git
-cd omni-tools
-npm i
-npm run dev
+docker build -t office-toolkit .
+docker run -d -p 8080:80 office-toolkit
 ```
-
-### Create a new tool
-
-```bash
-npm run script:create:tool my-tool-name folder1 # npm run script:create:tool split pdf
-```
-
-For tools located under multiple nested directories, use:
-
-```bash
-npm run script:create:tool my-tool-name folder1/folder2 # npm run script:create:tool compress image/png
-```
-
-Use `folder1\folder2` on Windows.
-
-### Run tests
-
-```bash
-npm run test
-```
-
-- For e2e tests
-
-```bash
-npm run test:e2e
-```
-
-### i18n (Translations)
-The translation files are [here](public/locales). Only edit these if you are a developer. For non developers, use [Locize](https://www.locize.app/register?invitation=YOIH0Dyz3KHh3uQFCGYe9v1QOUoq8W5ySgmlwjX9cSypeJmt8F40brDtVbXb71fK).
-
-<!-- I18N-COVERAGE:START -->
-| Language | Translation status | Missing keys |
-|----------|--------------------|--------------|
-| uk - Ukrainian  | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 95%` | 82 |
-| zh - Chinese  | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░ 69%` | 560 |
-| ru - Russian  | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░ 68%` | 575 |
-| de - German  | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░ 67%` | 597 |
-| es - Spanish  | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░ 67%` | 597 |
-| fr - French  | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░ 67%` | 597 |
-| hi - Hindi  | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░ 67%` | 587 |
-| ja - Japanese  | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░ 67%` | 597 |
-| nl - Dutch  | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░ 67%` | 597 |
-| pt - Portuguese  | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░ 67%` | 597 |
-<!-- I18N-COVERAGE:END -->
-
-## ⭐ Star History
-
-<img src="https://star-history.dera.page/svg?repos=iib0011/omni-tools&type=Date"/>
-
-## 🤝 Looking to contribute?
-
-We welcome contributions! You can help by:
-
-- Reporting bugs
-- Suggesting new features in GitHub issues or [here](https://tally.so/r/nrkkx2)
-- Translating in [Locize project](https://www.locize.app/register?invitation=YOIH0Dyz3KHh3uQFCGYe9v1QOUoq8W5ySgmlwjX9cSypeJmt8F40brDtVbXb71fK).
-- Improving documentation
-- Submitting pull requests
-
-
-You can also join our [Discord server](https://discord.gg/SDbbn3hT4b)
-## 🧡 Sponsors
-<div align="center">
-  <a href="https://www.locize.com/" target="_blank">
-    <img src="docs-images/locizeSponsor.svg" alt="Locize" width="200"/>
-  </a>
-</div>
-
-Thanks to [Locize](https://www.locize.com) for sponsoring OmniTools and supporting localization efforts.
-They make translation management simple and developer-friendly.
-
-## Contributors
-
-<a href="https://github.com/iib0011/omni-tools/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=iib0011/omni-tools" />
-</a>
-
-## Contact
-
-For any questions or suggestions, feel free to open an issue or contact me at:
-[ibracool99@gmail.com](mailto:ibracool99@gmail.com)
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+MIT。图标来自 [Iconify](https://iconify.design/) 各开源图标集，遵循各自许可证。

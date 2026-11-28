@@ -141,9 +141,7 @@ const processImage = async (
         return await new Promise<File | null>((resolve) => {
           canvas.toBlob((blob) => {
             resolve(
-              blob
-                ? new File([blob], file.name, { type: 'image/png' })
-                : null
+              blob ? new File([blob], file.name, { type: 'image/png' }) : null
             );
           }, 'image/png');
         });

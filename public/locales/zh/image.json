@@ -6,22 +6,22 @@
   },
   "changeOpacity": {
     "description": "轻松调整图片透明度。只需上传图片，使用滑块在 0（完全透明）和 1（完全不透明）之间设置所需的不透明度，然后下载修改后的图片即可。",
-    "shortDescription": "调整图像的透明度",
-    "title": "更改图像不透明度"
+    "shortDescription": "调整图片的透明度",
+    "title": "更改图片不透明度"
   },
   "compress": {
     "compressedSize": "压缩尺寸",
     "compressionOptions": "压缩选项",
-    "description": "在保持质量的同时减小图像文件大小。",
+    "description": "在保持质量的同时减小图片文件大小。",
     "failedToCompress": "压缩图片失败，请重试。",
     "fileSizes": "文件大小",
-    "inputTitle": "输入图像",
+    "inputTitle": "输入图片",
     "maxFileSizeDescription": "最大文件大小（以兆字节为单位）",
     "originalSize": "原始尺寸",
-    "qualityDescription": "图像质量百分比（越低表示文件大小越小）",
-    "resultTitle": "压缩图像",
-    "shortDescription": "压缩图像以减小文件大小，同时保持合理的质量。",
-    "title": "压缩图像"
+    "qualityDescription": "图片质量百分比（越低表示文件大小越小）",
+    "resultTitle": "压缩图片",
+    "shortDescription": "压缩图片以减小文件大小，同时保持合理的质量。",
+    "title": "压缩图片"
   },
   "compressPng": {
     "description": "这是一个压缩 PNG 图片的程序。只要您将 PNG 图片粘贴到输入区域，程序就会对其进行压缩，并在输出区域显示结果。在选项中，您可以调整压缩级别，以及查看新旧图片文件的大小。",
@@ -34,15 +34,15 @@
     "title": "JPG 转换为 PNG"
   },
   "createTransparent": {
-    "description": "通过移除所选颜色，使图像背景变为透明。",
-    "shortDescription": "快速使图像透明",
+    "description": "通过移除所选颜色，使图片背景变为透明。",
+    "shortDescription": "快速使图片透明",
     "title": "创建透明 PNG"
   },
   "crop": {
-    "description": "裁剪图像以删除不需要的区域。",
-    "inputTitle": "输入图像",
-    "resultTitle": "裁剪图像",
-    "shortDescription": "快速裁剪图像。",
+    "description": "裁剪图片以删除不需要的区域。",
+    "inputTitle": "输入图片",
+    "resultTitle": "裁剪图片",
+    "shortDescription": "快速裁剪图片。",
     "title": "裁剪图片"
   },
   "editor": {
@@ -66,12 +66,12 @@
     "title": "从图像中删除背景"
   },
   "resize": {
-    "description": "将图像调整为不同的尺寸。",
+    "description": "将图片调整为不同的尺寸。",
     "dimensionType": "尺寸类型",
     "heightDescription": "高度（像素）",
-    "inputTitle": "输入图像",
+    "inputTitle": "输入图片",
     "maintainAspectRatio": "保持纵横比",
-    "maintainAspectRatioDescription": "保持图像的原始纵横比。",
+    "maintainAspectRatioDescription": "保持图片的原始纵横比。",
     "percentage": "百分比",
     "percentageDescription": "原始大小的百分比（例如，50 表示一半大小，200 表示两倍大小）",
     "resizeByPercentage": "按百分比调整大小",
@@ -79,22 +79,94 @@
     "resizeByPixels": "按像素调整大小",
     "resizeByPixelsDescription": "通过指定像素尺寸来调整大小。",
     "resizeMethod": "调整大小方法",
-    "resultTitle": "调整大小的图像",
+    "resultTitle": "调整大小的图片",
     "setHeight": "设置高度",
     "setHeightDescription": "以像素为单位指定高度并根据纵横比计算宽度。",
     "setWidth": "设置宽度",
     "setWidthDescription": "以像素为单位指定宽度并根据纵横比计算高度。",
-    "shortDescription": "轻松调整图像大小。",
-    "title": "调整图像大小",
+    "shortDescription": "轻松调整图片大小。",
+    "title": "调整图片大小",
     "toolInfo": {
-      "description": "此工具允许您调整 JPG、PNG、SVG 或 GIF 图像的大小。您可以指定像素或百分比来调整大小，并可选择保持原始宽高比。",
-      "title": "调整图像大小"
+      "description": "此工具允许您调整 JPG、PNG、SVG 或 GIF 图片的大小。您可以指定像素或百分比来调整大小，并可选择保持原始宽高比。",
+      "title": "调整图片大小"
     },
     "widthDescription": "宽度（像素）"
   },
   "rotate": {
-    "description": "按指定角度旋转图像。",
-    "shortDescription": "轻松旋转图像。",
-    "title": "旋转图像"
+    "description": "按指定角度旋转图片。",
+    "shortDescription": "轻松旋转图片。",
+    "title": "旋转图片"
+  },
+  "split": {
+    "description": "将地图或长图按所选纸张格式和边距拆分为多页。指定每个方格的像素数与方格数量，可以按比例缩放图片。",
+    "inputTitle": "输入图片",
+    "loadingText": "处理中，可能需要一点时间。",
+    "resultTitle": "拆分结果",
+    "pageParameters": {
+      "title": "页面参数",
+      "selectPageFormat": "选择纸张格式",
+      "padding": {
+        "label": "边距",
+        "description": "每页地图四周的留白（按所选单位）"
+      }
+    },
+    "scaleParameters": {
+      "title": "缩放参数",
+      "squareQuantity": {
+        "label": "方格数量",
+        "description": "原图上横向或纵向的方格数量，用于缩放"
+      },
+      "pxPerSquareQuantity": {
+        "label": "每方格像素数",
+        "description": "指定数量的方格对应的像素数（横向或纵向）"
+      },
+      "unitsPerOneSquare": {
+        "label": "每方格实际尺寸",
+        "description": "单个方格的实际尺寸（按所选单位）"
+      }
+    },
+    "units": {
+      "title": "单位",
+      "select": "选择测量单位",
+      "options": {
+        "in": "英寸 (in)",
+        "mm": "毫米 (mm)",
+        "pt": "磅 (pt)"
+      }
+    },
+    "shortDescription": "将大图拆分为多页 PDF",
+    "title": "图片分页拆分"
+  },
+  "watermark": {
+    "description": "为一张或多张图片添加文字水印，可使用文件名或自定义文字。",
+    "failedToProcess": "部分图片添加水印失败，请重试。",
+    "inputTitle": "输入图片",
+    "options": {
+      "color": "水印颜色。",
+      "customStringWatermarkDesc": "所有图片使用同一段自定义文字。",
+      "customStringWatermarkTitle": "使用自定义水印",
+      "filenameWatermarkDesc": "使用每张图片的文件名作为水印。",
+      "filenameWatermarkTitle": "使用文件名",
+      "fontSize": "字号。",
+      "opacity": "水印透明度。",
+      "position": {
+        "bottomLeft": "左下",
+        "bottomRight": "右下",
+        "center": "居中",
+        "topLeft": "左上",
+        "topRight": "右上"
+      },
+      "positionTitle": "位置",
+      "styleTitle": "样式",
+      "watermark": "水印文字。",
+      "watermarkTitle": "来源"
+    },
+    "outputTitle": "加水印后的图片",
+    "shortDescription": "为图片添加文字水印",
+    "title": "图片加水印",
+    "toolInfo": {
+      "longDescription": "图片水印工具可为一张或多张图片添加可自定义的文字水印。可以自动使用每张图片的文件名作为水印，也可以对所有图片应用同一段自定义文字。水印有助于保护作品、标明归属、宣传品牌。可自定义字号、透明度、颜色和位置，同时保持原图质量。",
+      "title": "什么是图片加水印？"
+    }
   }
 }

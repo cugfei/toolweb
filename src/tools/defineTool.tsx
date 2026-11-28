@@ -1,6 +1,6 @@
 import ToolLayout from '../components/ToolLayout';
 import React, { JSXElementConstructor, LazyExoticComponent } from 'react';
-import { IconifyIcon } from '@iconify/react';
+import { IconifyIcon } from '@iconify/react/dist/offline';
 import { FullI18nKey, validNamespaces } from '../i18n';
 import { useTranslation } from 'react-i18next';
 

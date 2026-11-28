@@ -1,25 +1,18 @@
-import { Box, Button, Stack, styled, useTheme } from '@mui/material';
-import Typography from '@mui/material/Typography';
-import ToolBreadcrumb from './ToolBreadcrumb';
-import { capitalizeFirstLetter } from '../utils/string';
-import Grid from '@mui/material/Grid';
-import { Icon, IconifyIcon } from '@iconify/react';
-import { categoriesColors } from '../config/uiConfig';
-import { getToolsByCategory } from '@tools/index';
 import { useEffect, useState } from 'react';
-import { isBookmarked, toggleBookmarked } from '@utils/bookmark';
-import IconButton from '@mui/material/IconButton';
-import { useTranslation } from 'react-i18next';
-import useMediaQuery from '@mui/material/useMediaQuery';
-import { validNamespaces } from '../i18n';
+import { Box, Button, Stack, Typography, useTheme } from '@mui/material';
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import { Icon } from '@iconify/react/dist/offline';
+import type { IconifyIcon } from '@iconify/react/dist/offline';
 
-const StyledButton = styled(Button)(({ theme }) => ({
-  backgroundColor: 'white',
-  '&:hover': {
-    backgroundColor: theme.palette.primary.main,
-    color: 'white'
-  }
-}));
+import { useTranslation } from 'react-i18next';
+import {
+  BOOKMARKS_CHANGED_EVENT,
+  isBookmarked,
+  toggleBookmarked
+} from '@utils/bookmark';
+import { getToolsByCategory } from '@tools/index';
+import { getCategoryAccent, tokens } from 'config/muiConfig';
+import ToolBreadcrumb from './ToolBreadcrumb';
 
 interface ToolHeaderProps {
   title: string;
@@ -27,64 +20,6 @@ interface ToolHeaderProps {
   icon?: IconifyIcon | string;
   type: string;
   path: string;
-}
-
-function ToolLinks() {
-  const { t } = useTranslation();
-  const [examplesVisible, setExamplesVisible] = useState(false);
-  const theme = useTheme();
-  const isMd = useMediaQuery(theme.breakpoints.down('md'));
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      const element = document.getElementById('examples');
-      if (element && isVisible(element)) {
-        setExamplesVisible(true);
-      }
-    }, 500);
-
-    return () => clearTimeout(timeout);
-  }, []);
-
-  const scrollToElement = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-  };
-  function isVisible(elm: HTMLElement | null) {
-    return !!elm;
-  }
-  return (
-    <Grid container spacing={2} mt={1}>
-      {isMd && (
-        <Grid item md={12} lg={6}>
-          <StyledButton
-            sx={{ backgroundColor: 'background.paper' }}
-            fullWidth
-            variant="outlined"
-            onClick={() => scrollToElement('tool')}
-          >
-            Use This Tool
-          </StyledButton>
-        </Grid>
-      )}
-      {examplesVisible && (
-        <Grid item md={12} lg={6}>
-          <StyledButton
-            fullWidth
-            variant="outlined"
-            sx={{ backgroundColor: 'background.paper' }}
-            onClick={() => scrollToElement('examples')}
-          >
-            {t('toolHeader.seeExamples')}
-          </StyledButton>
-        </Grid>
-      )}
-      {/*<Grid item md={12} lg={4}>*/}
-      {/*  <StyledButton fullWidth variant="outlined" href="#tour">*/}
-      {/*    Learn How to Use*/}
-      {/*  </StyledButton>*/}
-      {/*</Grid>*/}
-    </Grid>
-  );
 }
 
 export default function ToolHeader({
@@ -95,65 +30,147 @@ export default function ToolHeader({
   path
 }: ToolHeaderProps) {
   const theme = useTheme();
-  const { t } = useTranslation();
-  const [bookmarked, setBookmarked] = useState<boolean>(isBookmarked(path));
+  const { t } = useTranslation('translation');
+  const [bookmarked, setBookmarked] = useState<boolean>(() =>
+    isBookmarked(path)
+  );
+  const category = getToolsByCategory([], t).find((item) => item.type === type);
+  const categoryTitle = category?.rawTitle ?? t('header.allTools');
+  const accent = getCategoryAccent(type, theme.palette.mode);
+
+  useEffect(() => {
+    const sync = () => setBookmarked(isBookmarked(path));
+    window.addEventListener(BOOKMARKS_CHANGED_EVENT, sync);
+    return () => window.removeEventListener(BOOKMARKS_CHANGED_EVENT, sync);
+  }, [path]);
+
   return (
-    <Box my={4}>
-      <ToolBreadcrumb
-        items={[
-          { title: t('toolHeader.allTools'), link: '/' },
-          {
-            title: getToolsByCategory([], t).find(
-              (category) => category.type === type
-            )!.rawTitle,
-            link: '/categories/' + type
-          },
-          { title }
-        ]}
-      />
-      <Grid mt={1} container spacing={2}>
-        <Grid item xs={12} md={8}>
-          <Stack direction={'row'} spacing={2} alignItems={'center'}>
-            <Typography mb={2} fontSize={30} color={'primary'}>
-              {title}
-            </Typography>
-            <IconButton
-              onClick={(e) => {
-                toggleBookmarked(path);
-                setBookmarked(!bookmarked);
-              }}
-            >
+    <Box
+      component="header"
+      sx={{
+        mt: { xs: 3, md: 4 },
+        mb: { xs: 3, md: 4 },
+        pb: { xs: 2.5, md: 3 },
+        borderBottom: `1px solid ${theme.palette.divider}`
+      }}
+    >
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+        spacing={2}
+        sx={{ flexWrap: 'wrap', rowGap: 1 }}
+      >
+        <ToolBreadcrumb
+          items={[
+            { title: t('header.allTools'), link: '/' },
+            ...(category
+              ? [{ title: categoryTitle, link: '/categories/' + type }]
+              : []),
+            { title }
+          ]}
+        />
+
+        <Stack direction="row" spacing={1} alignItems="center">
+          <Box
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 0.65,
+              px: 1.15,
+              py: 0.35,
+              borderRadius: 999,
+              border: `1px solid ${theme.palette.divider}`,
+              bgcolor: 'background.paper',
+              color: 'text.secondary',
+              fontSize: 12,
+              fontWeight: 500
+            }}
+          >
+            <LockOutlinedIcon sx={{ fontSize: 13, color: 'success.main' }} />
+            <span>{t('toolHeader.localBadge')}</span>
+          </Box>
+          <Button
+            size="small"
+            variant={bookmarked ? 'contained' : 'outlined'}
+            aria-pressed={bookmarked}
+            onClick={() => {
+              toggleBookmarked(path);
+              setBookmarked(!bookmarked);
+            }}
+            startIcon={
               <Icon
-                fontSize={30}
-                color={
-                  bookmarked
-                    ? theme.palette.primary.main
-                    : theme.palette.grey[500]
-                }
+                fontSize={16}
                 icon={bookmarked ? 'mdi:bookmark' : 'mdi:bookmark-plus-outline'}
               />
-            </IconButton>
-          </Stack>
-          <Typography fontSize={20}>{description}</Typography>
-          <ToolLinks />
-        </Grid>
+            }
+            sx={{
+              borderRadius: 999,
+              px: 1.5,
+              py: 0.4,
+              fontSize: 12.5,
+              ...(bookmarked
+                ? {
+                    bgcolor: accent.main,
+                    color: '#fff',
+                    '&:hover': { bgcolor: accent.main, opacity: 0.9 }
+                  }
+                : {
+                    color: 'text.secondary',
+                    bgcolor: 'background.paper',
+                    '&:hover': {
+                      borderColor: accent.main,
+                      color: accent.main,
+                      bgcolor: accent.soft
+                    }
+                  })
+            }}
+          >
+            {bookmarked ? t('toolHeader.bookmarked') : t('toolHeader.bookmark')}
+          </Button>
+        </Stack>
+      </Stack>
 
+      <Stack
+        direction="row"
+        spacing={{ xs: 1.75, md: 2.25 }}
+        alignItems="center"
+        sx={{ mt: 2.5 }}
+      >
         {icon && (
-          <Grid item xs={12} md={4}>
-            <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-              <Icon
-                icon={icon}
-                fontSize={'250'}
-                color={
-                  categoriesColors[
-                    Math.floor(Math.random() * categoriesColors.length)
-                  ]
-                }
-              />
-            </Box>
-          </Grid>
+          <Box
+            aria-hidden
+            sx={{
+              width: { xs: 48, md: 58 },
+              height: { xs: 48, md: 58 },
+              flexShrink: 0,
+              borderRadius: `${tokens.radius.md}px`,
+              display: 'grid',
+              placeItems: 'center',
+              bgcolor: accent.soft,
+              color: accent.main,
+              border: `1px solid ${accent.border}`
+            }}
+          >
+            <Icon icon={icon} fontSize={30} />
+          </Box>
         )}
-      </Grid>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography
+            variant="h1"
+            sx={{ fontSize: { xs: 24, md: 30 }, lineHeight: 1.2 }}
+          >
+            {title}
+          </Typography>
+          <Typography
+            variant="body1"
+            color="text.secondary"
+            sx={{ mt: 0.65, maxWidth: 720, fontSize: { xs: 14, md: 15 } }}
+          >
+            {description}
+          </Typography>
+        </Box>
+      </Stack>
     </Box>
   );
 }

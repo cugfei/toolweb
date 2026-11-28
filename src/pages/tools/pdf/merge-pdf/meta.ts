@@ -4,7 +4,18 @@ import { lazy } from 'react';
 export const meta = defineTool('pdf', {
   icon: 'material-symbols-light:merge',
   component: lazy(() => import('./index')),
-  keywords: ['pages', 'combine', 'document', 'join', 'append'],
+  keywords: [
+    'pages',
+    'combine',
+    'document',
+    'join',
+    'append',
+    '合并',
+    'pdf合并',
+    'pdf 合并',
+    '拼接',
+    '合并pdf'
+  ],
   path: 'merge-pdf',
   i18n: {
     name: 'pdf:mergePdf.title',

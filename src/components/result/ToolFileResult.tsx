@@ -1,4 +1,5 @@
 import { Box, CircularProgress, Typography, useTheme } from '@mui/material';
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import React, { useContext } from 'react';
 import InputHeader from '../InputHeader';
 import greyPattern from '@assets/grey-pattern.png';
@@ -6,9 +7,10 @@ import { globalInputHeight } from '../../config/uiConfig';
 import ResultFooter from './ResultFooter';
 import { CustomSnackBarContext } from '../../contexts/CustomSnackBarContext';
 import { useTranslation } from 'react-i18next';
+import { tokens } from 'config/muiConfig';
 
 export default function ToolFileResult({
-  title = 'Result',
+  title,
   value,
   extension,
   loading,
@@ -20,7 +22,7 @@ export default function ToolFileResult({
   loading?: boolean;
   loadingText?: string;
 }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation('translation');
   const [preview, setPreview] = React.useState<string | null>(null);
   const { showSnackBar } = useContext(CustomSnackBarContext);
   const theme = useTheme();
@@ -54,15 +56,11 @@ export default function ToolFileResult({
     if (value) {
       let filename: string = value.name;
       if (extension) {
-        // Split at the last period to separate filename and extension
         const parts = filename.split('.');
-        // If there's more than one part (meaning there was a period)
         if (parts.length > 1) {
-          // Remove the last part (the extension) and add the new extension
           parts.pop();
           filename = `${parts.join('.')}.${extension}`;
         } else {
-          // No extension exists, just add it
           filename = `${filename}.${extension}`;
         }
       }
@@ -79,7 +77,6 @@ export default function ToolFileResult({
   };
 
   type SupportedFileType = 'image' | 'video' | 'audio' | 'pdf' | 'unknown';
-  // Determine the file type based on MIME type
   const getFileType = (): SupportedFileType => {
     if (!value) return 'unknown';
     if (value.type.startsWith('image/')) return 'image';
@@ -98,10 +95,14 @@ export default function ToolFileResult({
         sx={{
           width: '100%',
           height: globalInputHeight,
-          border: preview ? 0 : 1,
-          borderRadius: 2,
-          boxShadow: '5',
-          bgcolor: 'background.paper'
+          border: `1px solid ${theme.palette.divider}`,
+          borderRadius: `${tokens.radius.md}px`,
+          bgcolor: preview
+            ? 'background.paper'
+            : theme.palette.mode === 'dark'
+              ? tokens.surface.darkSubtle
+              : tokens.surface.lightSubtle,
+          overflow: 'hidden'
         }}
       >
         {loading ? (
@@ -111,64 +112,90 @@ export default function ToolFileResult({
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              height: '100%'
+              height: '100%',
+              gap: 1.5
             }}
           >
-            <CircularProgress />
-            <Typography variant="body2" sx={{ mt: 2 }}>
+            <CircularProgress size={28} />
+            <Typography variant="body2" color="text.secondary">
               {loadingText || t('toolFileResult.loading')}
             </Typography>
           </Box>
+        ) : preview ? (
+          <Box
+            width="100%"
+            height="100%"
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundImage:
+                fileType === 'image' && theme.palette.mode !== 'dark'
+                  ? `url(${greyPattern})`
+                  : 'none'
+            }}
+          >
+            {fileType === 'image' && (
+              <img
+                src={preview}
+                alt="Result"
+                style={{ maxWidth: '100%', maxHeight: globalInputHeight }}
+              />
+            )}
+            {fileType === 'video' && (
+              <video
+                src={preview}
+                controls
+                style={{ maxWidth: '100%', maxHeight: globalInputHeight }}
+              />
+            )}
+            {fileType === 'audio' && (
+              <audio
+                src={preview}
+                controls
+                style={{ width: '100%', maxWidth: '500px' }}
+              />
+            )}
+            {fileType === 'pdf' && (
+              <iframe
+                src={preview}
+                width="100%"
+                height="100%"
+                style={{ border: 'none' }}
+              />
+            )}
+            {fileType === 'unknown' && (
+              <Box sx={{ p: 3, textAlign: 'center' }}>
+                <Typography variant="body2" color="text.secondary">
+                  {t('toolFileResult.processedReady')}
+                </Typography>
+              </Box>
+            )}
+          </Box>
         ) : (
-          preview && (
-            <Box
-              width={'100%'}
-              height={'100%'}
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundImage:
-                  theme.palette.mode === 'dark' ? null : `url(${greyPattern})`
-              }}
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              height: '100%',
+              px: 4,
+              textAlign: 'center',
+              gap: 1.25
+            }}
+          >
+            <AutoAwesomeOutlinedIcon
+              sx={{ fontSize: 28, color: 'text.disabled' }}
+            />
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ maxWidth: 280 }}
             >
-              {fileType === 'image' && (
-                <img
-                  src={preview}
-                  alt="Result"
-                  style={{ maxWidth: '100%', maxHeight: globalInputHeight }}
-                />
-              )}
-              {fileType === 'video' && (
-                <video
-                  src={preview}
-                  controls
-                  style={{ maxWidth: '100%', maxHeight: globalInputHeight }}
-                />
-              )}
-              {fileType === 'audio' && (
-                <audio
-                  src={preview}
-                  controls
-                  style={{ width: '100%', maxWidth: '500px' }}
-                />
-              )}
-              {fileType === 'pdf' && (
-                <iframe
-                  src={preview}
-                  width="100%"
-                  height="100%"
-                  style={{ maxWidth: '500px' }}
-                />
-              )}
-              {fileType === 'unknown' && (
-                <Box sx={{ padding: 2, textAlign: 'center' }}>
-                  File processed successfully. Click download to save the
-                  result.
-                </Box>
-              )}
-            </Box>
-          )
+              {t('toolFileResult.emptyHint')}
+            </Typography>
+          </Box>
         )}
       </Box>
       <ResultFooter

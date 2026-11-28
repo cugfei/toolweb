@@ -20,7 +20,16 @@ export const tool = defineTool('image-generic', {
     'png',
     'svg',
     'gif',
-    'dimensions'
+    'dimensions',
+    '调整大小',
+    '调整尺寸',
+    '改尺寸',
+    '缩放',
+    '图片大小',
+    '改大小',
+    '像素',
+    '尺寸',
+    '图片压缩'
   ],
   component: lazy(() => import('./index'))
 });

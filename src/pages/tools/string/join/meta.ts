@@ -6,7 +6,17 @@ export const tool = defineTool('string', {
 
   icon: 'material-symbols-light:join',
 
-  keywords: ['text', 'join'],
+  keywords: [
+    'text',
+    'join',
+    '合并',
+    '拼接',
+    '连接',
+    '合并文本',
+    '合并行',
+    '文本合并',
+    '合并段落'
+  ],
   component: lazy(() => import('./index')),
   i18n: {
     name: 'string:join.title',

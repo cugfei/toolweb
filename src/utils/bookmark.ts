@@ -1,4 +1,5 @@
 const bookmarkedToolsKey = 'bookmarkedTools';
+export const BOOKMARKS_CHANGED_EVENT = 'office-toolkit:bookmarks-changed';
 
 export function getBookmarkedToolPaths(): string[] {
   return (
@@ -19,6 +20,7 @@ export function toggleBookmarked(toolPath: string) {
   } else {
     bookmark(toolPath);
   }
+  window.dispatchEvent(new Event(BOOKMARKS_CHANGED_EVENT));
 }
 
 function bookmark(toolPath: string) {

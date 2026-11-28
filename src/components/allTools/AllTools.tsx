@@ -1,14 +1,13 @@
-import { Box, Grid, Stack, Typography } from '@mui/material';
+import { Box, Grid, Typography } from '@mui/material';
 import ToolCard from './ToolCard';
-import { IconifyIcon } from '@iconify/react';
-import { useTranslation } from 'react-i18next';
-import { FullI18nKey } from '../../i18n';
+import type { IconifyIcon } from '@iconify/react/dist/offline';
 
 export interface ToolCardProps {
-  title: FullI18nKey;
-  description: FullI18nKey;
+  title: string;
+  description: string;
   link: string;
   icon: IconifyIcon | string;
+  categoryType?: string;
 }
 
 interface AllToolsProps {
@@ -17,28 +16,19 @@ interface AllToolsProps {
 }
 
 export default function AllTools({ title, toolCards }: AllToolsProps) {
-  const { t } = useTranslation();
+  if (toolCards.length === 0) return null;
   return (
-    <Box mt={4} mb={10}>
-      <Typography mb={2} fontSize={30} color={'primary'}>
+    <Box component="section" sx={{ mt: 7, mb: 4 }}>
+      <Typography variant="h2" sx={{ mb: 2.5 }}>
         {title}
       </Typography>
-      <Stack direction={'row'} alignItems={'center'} spacing={2}>
-        <Grid container spacing={2}>
-          {toolCards.map((card, index) => (
-            <Grid item xs={12} md={6} lg={4} key={index}>
-              <ToolCard
-                //@ts-ignore
-                title={t(card.title)}
-                //@ts-ignore
-                description={t(card.description)}
-                link={card.link}
-                icon={card.icon}
-              />
-            </Grid>
-          ))}
-        </Grid>
-      </Stack>
+      <Grid container spacing={2}>
+        {toolCards.map((card) => (
+          <Grid item xs={12} sm={6} lg={4} key={card.link}>
+            <ToolCard {...card} />
+          </Grid>
+        ))}
+      </Grid>
     </Box>
   );
 }

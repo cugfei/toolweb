@@ -14,11 +14,27 @@ export default function ToolOptionGroups({
   groups: ToolOptionGroup[];
   vertical?: boolean;
 }) {
+  const mdCols = vertical
+    ? 12
+    : groups.length === 1
+      ? 12
+      : groups.length === 2
+        ? 6
+        : 4;
+
   return (
-    <Grid container spacing={2}>
+    <Grid container spacing={3}>
       {groups.map((group) => (
-        <Grid item xs={12} md={vertical ? 12 : 4} key={group.title}>
-          <Typography mb={1} fontSize={22}>
+        <Grid item xs={12} md={mdCols} key={group.title}>
+          <Typography
+            variant="subtitle2"
+            sx={{
+              mb: 1.5,
+              fontSize: 13.5,
+              fontWeight: 700,
+              color: 'text.primary'
+            }}
+          >
             {group.title}
           </Typography>
           {group.component}

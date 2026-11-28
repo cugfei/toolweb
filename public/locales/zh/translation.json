@@ -1,179 +1,173 @@
 {
   "baseFileInput": {
-    "copyFailed": "复制失败： {{error}}",
-    "dropFileHere": "放下你的 {{type}} 这里",
+    "copyFailed": "复制失败：{{error}}",
+    "dropFileHere": "松开鼠标以导入{{type}}",
     "fileCopied": "文件已复制",
-    "selectFileDescription": "单击此处选择一个 {{type}} 在您的设备上，按 Ctrl+V 使用 {{type}} 从剪贴板中，或从桌面拖放文件"
+    "selectFileDescription": "点击选择{{type}}，或直接拖拽到此处",
+    "pasteHint": "支持 Ctrl+V 粘贴剪贴板内容"
   },
   "categories": {
-    "image-generic": {
-      "title": "图片工具",
-      "description": "压缩、调整尺寸、裁剪、旋转、加水印、图片转 PDF 等图片处理工具。"
-    },
     "pdf": {
       "title": "PDF 工具",
+      "shortTitle": "PDF",
       "description": "合并、拆分、压缩、旋转、加密 PDF，以及图片转 PDF、PDF 转 PNG。"
     },
-    "seeAll": "查看全部 {{title}}",
+    "image-generic": {
+      "title": "图片工具",
+      "shortTitle": "图片",
+      "description": "压缩、调整尺寸、裁剪、旋转、加水印、透明化等图片处理。"
+    },
     "string": {
       "title": "文本工具",
-      "description": "字数统计、文本清洗、去重、查找替换、文本比较等文本处理工具。"
+      "shortTitle": "文本",
+      "description": "字数统计、去重、查找替换、文本比较、邮箱提取等文本处理。"
     },
-    "try": "尝试 {{title}}"
+    "seeAll": "查看全部",
+    "try": "试试{{title}}"
   },
-  "hero": {
-    "brand": "工具箱",
-    "description": " Office 常用文件处理工具：PDF 合并拆分压缩、图片压缩裁剪、文本统计清洗。所有处理均在您的浏览器本地完成，文件不会上传到任何服务器。",
-    "examples": {
-      "calculateNumberSum": "计算数字和",
-      "changeGifSpeed": "更改 GIF 速度",
-      "compressPng": "压缩 PNG",
-      "createTransparentImage": "创建透明图像",
-      "prettifyJson": "美化 JSON",
-      "sortList": "对列表进行排序",
-      "splitPdf": "拆分 PDF",
-      "splitText": "拆分文本",
-      "trimVideo": "修剪视频"
-    },
-    "search": {
-      "noResult": "未找到结果 请尝试调整搜索或筛选条件",
-      "placeholder": "搜索所有工具"
-    },
-    "title": "快速完成工作"
+  "commandPalette": {
+    "placeholder": "输入工具名称、用途或拼音首字母…",
+    "noResult": "未找到与“{{query}}”匹配的工具",
+    "noResultHint": "试试搜索“合并”、“压缩”、“去重”或“水印”",
+    "bookmarkedSection": "已收藏",
+    "popularSection": "高频常用",
+    "navigateHint": "上下选择",
+    "openHint": "打开工具",
+    "closeHint": "关闭"
   },
-  "inputFooter": {
-    "clear": "清除",
-    "copyToClipboard": "复制到剪贴板",
-    "importFromFile": "从文件导入"
+  "common": {
+    "loading": "加载中…"
   },
-  "navbar": {
-    "buyMeACoffee": "请我喝杯咖啡",
-    "hireMe": "雇用我",
-    "home": "家",
-    "tools": "工具",
-    "helpTranslate": "帮助翻译"
+  "fileTypes": {
+    "pdf": "PDF 文件",
+    "image": "图片",
+    "file": "文件"
   },
-  "numericInputWithUnit": {
-    "unit": "单元"
-  },
-  "pdf": {
-    "compressPdf": {
-      "description": "使用 Ghostscript 减小 PDF 文件大小同时保持质量",
-      "name": "压缩PDF",
-      "shortDescription": "在浏览器中安全地压缩 PDF 文件"
-    },
-    "mergePdf": {
-      "description": "合并多个 PDF 文件为一个文档。",
-      "name": "合并 PDF",
-      "shortDescription": "将多个 PDF 文件合并为一个文档"
-    },
-    "pdfToEpub": {
-      "description": "将 PDF 文档转换为 EPUB 文件，以实现更好的电子阅读器兼容性。",
-      "name": "PDF 转 EPUB",
-      "shortDescription": "将 PDF 文件转换为 EPUB 格式"
-    },
-    "protectPdf": {
-      "description": "在浏览器中安全地为 PDF 文件添加密码保护",
-      "name": "保护 PDF",
-      "shortDescription": "使用密码安全地保护 PDF 文件"
-    },
-    "splitPdf": {
-      "description": "使用页码或范围（例如 1,5-8）从 PDF 文件中提取特定页面",
-      "name": "拆分 PDF",
-      "shortDescription": "从 PDF 文件中提取特定页面"
-    }
-  },
-  "resultFooter": {
-    "copy": "复制到剪贴板",
-    "download": "下载"
-  },
-  "string": {
-    "createPalindrome": {
-      "description": "世界上最简单的基于浏览器的回文创建工具，可从任何文本创建回文。输入文本即可立即将其转换为正反读相同的回文。非常适合文字游戏、创建对称文本模式或探索语言学知识。",
-      "name": "创建回文",
-      "shortDescription": "创建正读和倒读相同的文本"
-    },
-    "palindrome": {
-      "description": "世界上最简单的基于浏览器的回文检测工具。即时验证文本正读和反读是否一致。非常适合字谜游戏、语言分析或验证对称文本模式。支持各种分隔符和多词回文检测。",
-      "name": "回文",
-      "shortDescription": "检查文本正读和反读是否相同"
-    },
-    "repeat": {
-      "description": "此工具允许您使用可选分隔符多次重复给定的文本。",
-      "name": "重复文本",
-      "shortDescription": "重复文本多次"
-    },
-    "reverse": {
-      "description": "世界上最简单的基于浏览器的文本反转工具。输入任意文本即可立即逐字符反转。非常适合创建镜像文本、分析回文或玩转文本模式。反转时保留空格和特殊字符。",
-      "name": "撤销",
-      "shortDescription": "逐个字符地反转任何文本"
-    },
-    "toMorse": {
-      "description": "世界上最简单的基于浏览器的文本转摩尔斯电码工具。只需在左侧输入框中输入文本，即可立即在输出区域获得摩尔斯电码。功能强大、免费且快速。输入文本，即可获得摩尔斯电码。",
-      "name": "字符串到莫尔斯",
-      "shortDescription": "快速将文本编码为摩尔斯电码"
-    },
-    "uppercase": {
-      "description": "世界上最简单的基于浏览器的大写文本转换工具。只需输入文本，即可自动转换为全部大写字母。非常适合创建标题、强调文本或标准化文本格式。支持各种文本格式并保留特殊字符。",
-      "name": "大写",
-      "shortDescription": "将文本转换为大写字母"
-    }
-  },
-  "toolExamples": {
-    "subtitle": "点击尝试！",
-    "title": "{{title}} 示例"
-  },
-  "toolFileResult": {
-    "copied": "文件已复制",
-    "copyFailed": "复制失败： {{error}}",
-    "loading": "正在加载...这可能需要一点时间。",
-    "result": "结果"
-  },
-  "toolHeader": {
-    "seeExamples": "查看示例",
-    "allTools": "全部工具"
-  },
-  "toolLayout": {
-    "allToolsTitle": "全部 {{type}}"
-  },
-  "toolMultiFileResult": {
-    "copied": "文件已复制",
-    "copyFailed": "复制失败： {{error}}",
-    "loading": "正在加载...这可能需要一点时间。",
-    "result": "结果"
-  },
-  "toolMultipleInput": {
-    "deleteFile": "删除文件",
-    "inputTitle": "输入 {{type}}",
-    "noFilesSelected": "未选择任何文件",
-    "selectFilesDescription": "点击选择文件，或直接拖拽到此处",
-    "dropFilesHere": "将文件拖放到这里",
-    "invalidFileType": "文件类型不支持，请选择受支持的文件格式。"
-  },
-  "toolOptions": {
-    "title": "工具选项"
-  },
-  "toolTextInput": {
-    "copied": "文本已复制",
-    "copyFailed": "复制失败： {{error}}",
-    "input": "输入文本",
-    "placeholder": "在此处输入您的文本..."
-  },
-  "toolTextResult": {
-    "copied": "文本已复制",
-    "copyFailed": "复制失败： {{error}}",
-    "loading": "正在加载...这可能需要一点时间。",
-    "result": "结果"
-  },
-  "toolsByCategory": {
-    "noResultsDescription": "请尝试调整搜索条件或筛选条件",
-    "noResultsTitle": "未找到工具"
-  },
-  "userTypes": {
-    "developers": "开发人员",
-    "generalUsers": "普通用户"
+  "footer": {
+    "privacyNote": "所有文件均在本地浏览器完成处理，绝不上传至任何服务器。",
+    "shortcutTip": "在任意页面按 {{shortcut}} 快速搜索工具"
   },
   "header": {
     "allTools": "全部工具"
+  },
+  "hero": {
+    "eyebrow": "100% 浏览器本地处理 · 文件永不上传 · 断网可用",
+    "title": "办公文件处理，",
+    "titleAccent": "本地即刻完成",
+    "description": "面向日常办公的轻量级工具台——PDF 合并压缩、图片裁剪水印、文本清洗对比，打开即用，隐私无忧。",
+    "badges": {
+      "localFirst": "纯本地计算",
+      "noUpload": "文件零上传",
+      "free": "无广告免登录"
+    },
+    "search": {
+      "noResult": "没有找到匹配的工具，换个关键词试试",
+      "placeholder": "搜索工具，例如：合并 PDF、压缩图片、去重、加水印",
+      "quickLabel": "常用搜索："
+    }
+  },
+  "home": {
+    "bookmarks": "我的收藏",
+    "quickAccess": "高频工作台",
+    "quickAccessSubtitle": "按日常文档、图片与文字工作流整理，一键直达常用工具",
+    "allTools": "全部工具",
+    "allCategories": "全部",
+    "toolCount": "{{count}} 个工具",
+    "openTool": "打开",
+    "personas": {
+      "pdf": "PDF 文档流",
+      "image": "图片处理流",
+      "text": "文字校对流"
+    }
+  },
+  "inputFooter": {
+    "clear": "清空",
+    "copyToClipboard": "复制",
+    "importFromFile": "选择文件"
+  },
+  "navbar": {
+    "allTools": "全部",
+    "language": "切换语言",
+    "localBadge": "本地离线运行",
+    "mode": "外观：{{mode}}",
+    "modeNames": {
+      "light": "浅色",
+      "dark": "深色",
+      "system": "跟随系统"
+    },
+    "searchButton": "搜索工具…"
+  },
+  "notFound": {
+    "title": "页面不存在",
+    "description": "你访问的页面可能已移动或输入了错误的地址。",
+    "backHome": "返回首页"
+  },
+  "resultFooter": {
+    "copy": "复制结果",
+    "download": "下载文件"
+  },
+  "scrollToTop": "回到顶部",
+  "toolDiffResult": {
+    "title": "差异对比"
+  },
+  "toolExamples": {
+    "subtitle": "点击任意示例即可自动填入上方工作区",
+    "title": "{{title}}示例",
+    "inputLabel": "输入",
+    "resultLabel": "输出",
+    "tryLabel": "点击试用"
+  },
+  "toolFileResult": {
+    "copied": "文件已复制",
+    "copyFailed": "复制失败：{{error}}",
+    "emptyHint": "导入文件并设置参数后，处理结果将显示在这里",
+    "loading": "本地处理中，请稍候…",
+    "processedReady": "文件处理完成，点击下方按钮下载保存。",
+    "result": "处理结果"
+  },
+  "toolHeader": {
+    "bookmark": "收藏此工具",
+    "bookmarked": "已收藏",
+    "localBadge": "纯本地处理"
+  },
+  "toolLayout": {
+    "allToolsTitle": "更多{{type}}"
+  },
+  "toolMultiFileResult": {
+    "copied": "文件已复制",
+    "copyFailed": "复制失败：{{error}}",
+    "downloadAllZip": "打包下载全部 (ZIP)",
+    "downloadOne": "下载 {{name}}",
+    "emptyHint": "导入文件后，生成的多份结果文件将在此展示",
+    "fileReady": "文件已就绪，点击下方按钮下载。",
+    "loading": "本地处理中，请稍候…",
+    "result": "输出结果"
+  },
+  "toolMultipleInput": {
+    "deleteFile": "移除",
+    "inputTitle": "输入{{type}}",
+    "noFilesSelected": "尚未选择文件",
+    "selectFilesDescription": "点击选择多个文件，或直接拖拽到此处",
+    "dropFilesHere": "松开鼠标以导入文件",
+    "invalidFileType": "文件类型不支持，请选择受支持的文件格式。"
+  },
+  "toolOptions": {
+    "title": "处理参数"
+  },
+  "toolTextInput": {
+    "copied": "文本已复制",
+    "copyFailed": "复制失败：{{error}}",
+    "input": "输入文本",
+    "placeholder": "在此输入或粘贴文本…"
+  },
+  "toolTextResult": {
+    "copied": "文本已复制",
+    "copyFailed": "复制失败：{{error}}",
+    "loading": "处理中，请稍候…",
+    "result": "处理结果"
+  },
+  "toolsByCategory": {
+    "noResultsDescription": "请尝试调整搜索关键词",
+    "noResultsTitle": "没有找到匹配的工具"
   }
 }

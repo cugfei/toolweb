@@ -72,11 +72,19 @@ export const processImage = async (
       file.type === 'image/jpeg' || file.type === 'image/jpg'
         ? 'image/jpeg'
         : 'image/png';
-    const outputName = `rotated_${file.name.replace(/\.[^/.]+$/, '')}.${outputType === 'image/jpeg' ? 'jpg' : extension === 'jpg' || extension === 'jpeg' ? 'jpg' : 'png'}`;
+    const outputName = `rotated_${file.name.replace(/\.[^/.]+$/, '')}.${
+      outputType === 'image/jpeg'
+        ? 'jpg'
+        : extension === 'jpg' || extension === 'jpeg'
+          ? 'jpg'
+          : 'png'
+    }`;
 
     return await new Promise<File | null>((resolve) => {
       canvas.toBlob((blob) => {
-        resolve(blob ? new File([blob], outputName, { type: outputType }) : null);
+        resolve(
+          blob ? new File([blob], outputName, { type: outputType }) : null
+        );
       }, outputType);
     });
   } catch (error) {

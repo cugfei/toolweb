@@ -22,7 +22,14 @@ export const tool = defineTool('pdf', {
     'webp',
     'heic',
     'heif',
-    'quality'
+    'quality',
+    '图片转pdf',
+    '图片转 pdf',
+    '转pdf',
+    'jpg转pdf',
+    'png转pdf',
+    '转成pdf',
+    '图像转pdf'
   ],
   component: lazy(() => import('./index'))
 });

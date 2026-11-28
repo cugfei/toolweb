@@ -35,7 +35,7 @@ const FormikListenerComponent = <T,>({
   useEffect(() => {
     onValuesChange?.(values);
   }, [onValuesChange, values]);
-  return null; // This component doesn't render anything
+  return null;
 };
 
 interface ToolContentProps<Options, Input> extends ToolComponentProps {
@@ -46,9 +46,6 @@ interface ToolContentProps<Options, Input> extends ToolComponentProps {
     setFieldValue: (fieldName: string, value: any) => void
   ) => ReactNode;
   initialValues: Options;
-  /**
-   * should return non-empty array or null
-   */
   getGroups: GetGroupsType<Options> | null;
   compute: (optionsValues: Options, input: Input) => void;
   toolInfo?: {
@@ -113,7 +110,7 @@ export default function ToolContent<T extends FormikValues, I>({
 
               {exampleCards && exampleCards.length > 0 && (
                 <>
-                  <Separator backgroundColor="#5581b5" margin="50px" />
+                  <Separator margin="40px" />
                   <ToolExamples
                     title={title}
                     exampleCards={exampleCards}

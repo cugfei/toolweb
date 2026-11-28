@@ -1,6 +1,8 @@
 {
-  "name": "OmniTools",
-  "short_name": "OmniTools",
+  "name": "办公工具箱",
+  "short_name": "办公工具箱",
+  "description": "Office 常用文件处理工具，所有处理均在浏览器本地完成。",
+  "lang": "zh-CN",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
@@ -15,7 +17,7 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#ffffff",
+  "theme_color": "#2563eb",
   "background_color": "#ffffff",
   "display": "standalone"
 }

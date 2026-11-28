@@ -45,6 +45,14 @@
     "upload": "Upload PDF",
     "clear": "Clear Input"
   },
+  "extractImagesFromPdf": {
+    "description": "Extract all embedded images from your PDF file in their original quality.",
+    "inputTitle": "Input PDF",
+    "longDescription": "Upload a PDF document to automatically extract all embedded images. The tool preserves the original image quality and supports common formats such as JPG, PNG, and more. Ideal for recovering illustrations, photos, scanned pages, or assets from PDF documents.",
+    "resultTitle": "Extracted Images",
+    "shortDescription": "Extract images from a PDF file.",
+    "title": "Extract Images from PDF"
+  },
   "formBuilder": {
     "title": "PDF Form Builder",
     "description": "Create and and customize interactive PDF forms directly in your browser. Add text fields, checkboxes, radio buttons, labels, and more, with full drag-and-drop support, styling options, and export capabilities.",
@@ -62,14 +70,6 @@
       "export": "Export & Download",
       "clear": "Clear Input"
     }
-  },
-  "extractImagesFromPdf": {
-    "description": "Extract all embedded images from your PDF file in their original quality.",
-    "inputTitle": "Input PDF",
-    "longDescription": "Upload a PDF document to automatically extract all embedded images. The tool preserves the original image quality and supports common formats such as JPG, PNG, and more. Ideal for recovering illustrations, photos, scanned pages, or assets from PDF documents.",
-    "resultTitle": "Extracted Images",
-    "shortDescription": "Extract images from a PDF file.",
-    "title": "Extract Images from PDF"
   },
   "merge": {
     "inputTitle": "Input PDF",
@@ -106,12 +106,35 @@
     "description": "Transform PDF documents into PNG panels.",
     "longDescription": "Upload a PDF and convert each page into a high-quality PNG image directly in your browser. This tool is ideal for extracting visual content or sharing individual pages. No data is uploaded — everything runs locally.",
     "shortDescription": "Convert PDF into PNG images",
-    "title": "PDF to PNG"
+    "title": "PDF to PNG",
+    "inputTitle": "Upload a PDF",
+    "resultTitle": "Converted PNG Pages",
+    "loadingText": "Converting PDF pages",
+    "toolInfo": {
+      "title": "Convert PDF pages into PNG images",
+      "description": "Upload your PDF and get each page rendered as a high-quality PNG. You can preview, download individually, or get all images in a ZIP."
+    }
   },
   "protectPdf": {
     "description": "Add password protection to your PDF files securely in your browser",
     "shortDescription": "Password protect PDF files securely",
-    "title": "Protect PDF"
+    "title": "Protect PDF",
+    "inputTitle": "Input PDF",
+    "resultTitle": "Protected PDF",
+    "loadingText": "Protecting PDF",
+    "groups": {
+      "password": "Password Settings"
+    },
+    "password": {
+      "title": "Password",
+      "description": "Enter a password to protect your PDF",
+      "placeholder": "Enter password"
+    },
+    "confirm": {
+      "title": "Confirm Password",
+      "description": "Re-enter your password to confirm",
+      "placeholder": "Confirm password"
+    }
   },
   "rotatePdf": {
     "allPagesWillBeRotated": "All {{count}} pages will be rotated",

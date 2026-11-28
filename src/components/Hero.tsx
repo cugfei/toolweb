@@ -1,288 +1,434 @@
+import { useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
-  Autocomplete,
   Box,
-  darken,
-  lighten,
+  ButtonBase,
+  ClickAwayListener,
+  IconButton,
+  InputAdornment,
+  Paper,
+  Popper,
   Stack,
-  styled,
   TextField,
+  Typography,
   useTheme
 } from '@mui/material';
-import Typography from '@mui/material/Typography';
 import SearchIcon from '@mui/icons-material/Search';
-import Grid from '@mui/material/Grid';
-import { useState } from 'react';
-import { DefinedTool } from '@tools/defineTool';
-import { filterTools, tools } from '@tools/index';
-import { useNavigate } from 'react-router-dom';
-import { Icon } from '@iconify/react';
-import { getToolCategoryTitle } from '@utils/string';
-import { useTranslation } from 'react-i18next';
-import { FullI18nKey, validNamespaces } from '../i18n';
-import {
-  getBookmarkedToolPaths,
-  isBookmarked,
-  toggleBookmarked
-} from '@utils/bookmark';
-import IconButton from '@mui/material/IconButton';
+import CloseIcon from '@mui/icons-material/Close';
+import SubdirectoryArrowLeftIcon from '@mui/icons-material/SubdirectoryArrowLeft';
+import { Icon } from '@iconify/react/dist/offline';
+import { filterTools, getToolsByCategory, tools } from '@tools/index';
+import { validNamespaces } from '../i18n';
+import { getCategoryAccent, tokens } from 'config/muiConfig';
 
-const GroupHeader = styled('div')(({ theme }) => ({
-  position: 'sticky',
-  top: '-8px',
-  padding: '4px 10px',
-  color: theme.palette.primary.main,
-  backgroundColor: lighten(theme.palette.primary.light, 0.85),
-  ...theme.applyStyles('dark', {
-    backgroundColor: darken(theme.palette.primary.main, 0.8)
-  })
-}));
+const isMac =
+  typeof navigator !== 'undefined' &&
+  /Mac|iPhone|iPad/.test(navigator.platform);
+const shortcutLabel = isMac ? '⌘ K' : 'Ctrl K';
 
-const GroupItems = styled('ul')({
-  padding: 0
-});
-
-type ToolInfo = {
-  label: FullI18nKey;
-  url: string;
-};
+const FEATURED_SHORTCUT_PATHS = [
+  'pdf/merge-pdf',
+  'pdf/compress-pdf',
+  'image-generic/compress',
+  'image-generic/watermark',
+  'string/statistics',
+  'string/remove-duplicate-lines'
+] as const;
 
 export default function Hero() {
   const { t } = useTranslation(validNamespaces);
-  const [inputValue, setInputValue] = useState<string>('');
   const theme = useTheme();
-  const [filteredTools, setFilteredTools] = useState<DefinedTool[]>(tools);
-  const [bookmarkedToolPaths, setBookmarkedToolPaths] = useState<string[]>(
-    getBookmarkedToolPaths()
-  );
   const navigate = useNavigate();
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
 
-  const exampleTools: ToolInfo[] = [
-    {
-      label: 'pdf:mergePdf.title',
-      url: '/pdf/merge-pdf'
-    },
-    {
-      label: 'pdf:compressPdf.title',
-      url: '/pdf/compress-pdf'
-    },
-    {
-      label: 'pdf:convertToPdf.title',
-      url: '/pdf/convert-to-pdf'
-    },
-    {
-      label: 'image:compress.title',
-      url: '/image-generic/compress'
-    },
-    {
-      label: 'image:crop.title',
-      url: '/image-generic/crop'
-    },
-    {
-      label: 'image:resize.title',
-      url: '/image-generic/resize'
-    },
-    {
-      label: 'string:statistic.title',
-      url: '/string/statistic'
-    },
-    {
-      label: 'string:removeDuplicateLines.title',
-      url: '/string/remove-duplicate-lines'
-    },
-    {
-      label: 'string:textReplacer.title',
-      url: '/string/text-replacer'
-    }
-  ];
+  const toolsByPath = useMemo(
+    () => new Map(tools.map((tool) => [tool.path, tool])),
+    []
+  );
 
-  const handleInputChange = (
-    _event: React.ChangeEvent<{}>,
-    newInputValue: string
-  ) => {
-    setInputValue(newInputValue);
-    setFilteredTools(filterTools(tools, newInputValue, [], t));
+  const featuredShortcuts = useMemo(
+    () =>
+      FEATURED_SHORTCUT_PATHS.map((path) => toolsByPath.get(path)).filter(
+        Boolean
+      ),
+    [toolsByPath]
+  );
+
+  const results = useMemo(() => filterTools(tools, query, [], t), [query, t]);
+  const grouped = useMemo(() => {
+    const byPath = new Map(results.map((tool) => [tool.path, tool]));
+    return getToolsByCategory([], t, tools)
+      .map((category) => ({
+        title: category.title,
+        type: category.type,
+        tools: category.tools.filter((tool) => byPath.has(tool.path))
+      }))
+      .filter((category) => category.tools.length > 0);
+  }, [results, t]);
+
+  const flatGrouped = useMemo(
+    () => grouped.flatMap((group) => group.tools),
+    [grouped]
+  );
+
+  const goTo = (path: string) => {
+    setOpen(false);
+    setQuery('');
+    navigate('/' + path);
   };
 
-  const toolsMap = new Map<string, ToolInfo>();
-  for (const tool of filteredTools) {
-    toolsMap.set(tool.path, {
-      label: tool.name,
-      url: '/' + tool.path
-    });
-  }
-
-  const displayedTools =
-    bookmarkedToolPaths.length > 0
-      ? bookmarkedToolPaths.flatMap((path) => {
-          const tool = toolsMap.get(path);
-          if (tool === undefined) {
-            return [];
-          }
-          return [tool];
-        })
-      : exampleTools;
+  let runningIndex = -1;
 
   return (
-    <Box width={{ xs: '90%', md: '80%', lg: '60%' }}>
-      <Stack mb={1} direction={'row'} spacing={1} justifyContent={'center'}>
-        <Typography sx={{ textAlign: 'center' }} fontSize={{ xs: 25, md: 30 }}>
-          {t('translation:hero.title')}{' '}
-          <Typography
-            fontSize={{ xs: 25, md: 30 }}
-            display={'inline'}
-            color={'primary'}
-          >
-            {t('translation:hero.brand')}
-          </Typography>
+    <Box
+      component="section"
+      sx={{
+        position: 'relative',
+        zIndex: 1,
+        maxWidth: 760,
+        mx: 'auto',
+        textAlign: 'center'
+      }}
+    >
+      {/* Eyebrow privacy assurance pill */}
+      <Box
+        sx={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 1,
+          px: 1.75,
+          py: 0.6,
+          mb: 2.5,
+          borderRadius: 999,
+          border: `1px solid ${theme.palette.divider}`,
+          bgcolor: 'background.paper',
+          boxShadow:
+            theme.palette.mode === 'dark'
+              ? '0 1px 2px rgba(0,0,0,0.3)'
+              : '0 1px 3px rgba(22,22,20,0.05)'
+        }}
+      >
+        <Box
+          sx={{
+            width: 7,
+            height: 7,
+            borderRadius: '50%',
+            bgcolor: 'success.main',
+            flexShrink: 0
+          }}
+        />
+        <Typography
+          variant="caption"
+          sx={{
+            color: 'text.secondary',
+            fontWeight: 600,
+            fontSize: 12.5,
+            letterSpacing: '0.01em'
+          }}
+        >
+          {t('translation:hero.eyebrow')}
         </Typography>
-      </Stack>
+      </Box>
+
+      {/* Editorial Display Headline */}
       <Typography
-        sx={{ textAlign: 'center' }}
-        fontSize={{ xs: 15, md: 20 }}
-        mb={2}
+        variant="h1"
+        sx={{
+          fontSize: { xs: 30, sm: 38, md: 44 },
+          lineHeight: 1.18,
+          letterSpacing: '-0.025em',
+          fontWeight: 800,
+          color: 'text.primary'
+        }}
+      >
+        {t('translation:hero.title')}
+        <Box component="span" sx={{ color: 'primary.main' }}>
+          {t('translation:hero.titleAccent')}
+        </Box>
+      </Typography>
+
+      <Typography
+        variant="body1"
+        color="text.secondary"
+        sx={{
+          mt: 2,
+          mx: 'auto',
+          maxWidth: 580,
+          fontSize: { xs: 14.5, md: 16 },
+          lineHeight: 1.7
+        }}
       >
         {t('translation:hero.description')}
       </Typography>
 
-      <Autocomplete
-        sx={{ mb: 2 }}
-        autoHighlight
-        options={filteredTools}
-        noOptionsText={t('translation:hero.search.noResult')}
-        // Disable default MUI filtering since we already apply custom filterTools
-        filterOptions={(options) => options}
-        groupBy={(option) => option.type}
-        renderGroup={(params) => {
-          return (
-            <li key={params.key}>
-              <GroupHeader>{getToolCategoryTitle(params.group, t)}</GroupHeader>
-              <GroupItems>{params.children}</GroupItems>
-            </li>
-          );
-        }}
-        inputValue={inputValue}
-        getOptionLabel={(option) => t(option.name)}
-        renderInput={(params) => (
+      {/* Tactile Elevated Search Box */}
+      <ClickAwayListener onClickAway={() => setOpen(false)}>
+        <Box
+          ref={anchorRef}
+          sx={{ position: 'relative', mt: 3.5, mx: 'auto', maxWidth: 620 }}
+        >
           <TextField
-            {...params}
+            inputRef={inputRef}
             fullWidth
-            placeholder={t('translation:hero.search.placeholder')}
-            InputProps={{
-              ...params.InputProps,
-              endAdornment: <SearchIcon />,
-              sx: {
-                borderRadius: 4,
-                backgroundColor: 'background.paper'
+            size="medium"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActiveIndex(0);
+              setOpen(true);
+            }}
+            onFocus={() => setOpen(true)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                setOpen(false);
+                inputRef.current?.blur();
+              } else if (event.key === 'ArrowDown' && flatGrouped.length > 0) {
+                event.preventDefault();
+                setActiveIndex((prev) => (prev + 1) % flatGrouped.length);
+              } else if (event.key === 'ArrowUp' && flatGrouped.length > 0) {
+                event.preventDefault();
+                setActiveIndex(
+                  (prev) => (prev - 1 + flatGrouped.length) % flatGrouped.length
+                );
+              } else if (event.key === 'Enter' && flatGrouped[activeIndex]) {
+                event.preventDefault();
+                goTo(flatGrouped[activeIndex].path);
               }
             }}
-            onChange={(event) => handleInputChange(event, event.target.value)}
-          />
-        )}
-        renderOption={(props, option) => (
-          <Box
-            component="li"
-            {...props}
-            onClick={() => navigate('/' + option.path)}
-          >
-            <Stack
-              direction={'row'}
-              alignItems={'center'}
-              justifyContent={'space-between'}
-              width={'100%'}
-            >
-              <Stack direction={'row'} spacing={2} alignItems={'center'}>
-                <Icon fontSize={20} icon={option.icon} />
-                <Box>
-                  <Typography fontWeight={'bold'}>{t(option.name)}</Typography>
-                  <Typography fontSize={12}>
-                    {t(option.shortDescription)}
-                  </Typography>
-                </Box>
-              </Stack>
-              <IconButton
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleBookmarked(option.path);
-                  setBookmarkedToolPaths(getBookmarkedToolPaths());
-                }}
-              >
-                <Icon
-                  fontSize={20}
-                  color={
-                    isBookmarked(option.path)
-                      ? theme.palette.primary.main
-                      : theme.palette.grey[500]
-                  }
-                  icon={
-                    isBookmarked(option.path)
-                      ? 'mdi:bookmark'
-                      : 'mdi:bookmark-plus-outline'
-                  }
-                />
-              </IconButton>
-            </Stack>
-          </Box>
-        )}
-        onChange={(event, newValue) => {
-          if (newValue) {
-            navigate('/' + newValue.path);
-          }
-        }}
-      />
-      <Grid container spacing={2} mt={2}>
-        {displayedTools.map((tool) => (
-          <Grid
-            onClick={() =>
-              navigate(tool.url.startsWith('/') ? tool.url : `/${tool.url}`)
-            }
-            item
-            xs={12}
-            md={6}
-            lg={4}
-            key={tool.label}
-          >
-            <Box
-              sx={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                borderWidth: 1,
-                padding: 1,
-                borderRadius: 3,
-                borderColor: theme.palette.mode === 'dark' ? '#363b41' : 'grey',
-                borderStyle: 'solid',
-                backgroundColor: 'background.paper',
-                cursor: 'pointer',
-                '&:hover': {
-                  backgroundColor: 'background.hover'
+            placeholder={t('translation:hero.search.placeholder')}
+            aria-label={t('translation:hero.search.placeholder')}
+            InputProps={{
+              sx: {
+                bgcolor: 'background.paper',
+                borderRadius: `${tokens.radius.md}px`,
+                fontSize: 15.5,
+                py: 0.35,
+                boxShadow:
+                  theme.palette.mode === 'dark'
+                    ? '0 8px 24px rgba(0, 0, 0, 0.32)'
+                    : '0 8px 24px rgba(22, 22, 20, 0.06)',
+                '& .MuiOutlinedInput-notchedOutline': {
+                  borderColor: theme.palette.divider
                 },
-                height: '100%'
+                '&:hover .MuiOutlinedInput-notchedOutline': {
+                  borderColor: 'primary.main'
+                }
+              },
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon sx={{ color: 'text.secondary', fontSize: 22 }} />
+                </InputAdornment>
+              ),
+              endAdornment: (
+                <InputAdornment position="end">
+                  {query ? (
+                    <IconButton
+                      size="small"
+                      onClick={() => {
+                        setQuery('');
+                        inputRef.current?.focus();
+                      }}
+                      aria-label="Clear search"
+                    >
+                      <CloseIcon fontSize="small" />
+                    </IconButton>
+                  ) : (
+                    <Box
+                      component="kbd"
+                      sx={{
+                        display: { xs: 'none', sm: 'inline-block' },
+                        px: 1,
+                        py: 0.3,
+                        borderRadius: `${tokens.radius.xs}px`,
+                        border: `1px solid ${theme.palette.divider}`,
+                        bgcolor:
+                          theme.palette.mode === 'dark'
+                            ? tokens.surface.darkSubtle
+                            : tokens.surface.lightSubtle,
+                        color: 'text.secondary',
+                        fontFamily: 'inherit',
+                        fontSize: 11.5,
+                        fontWeight: 600
+                      }}
+                    >
+                      {shortcutLabel}
+                    </Box>
+                  )}
+                </InputAdornment>
+              )
+            }}
+          />
+
+          <Popper
+            open={open && query.trim().length > 0}
+            anchorEl={anchorRef.current}
+            placement="bottom-start"
+            sx={{
+              zIndex: (muiTheme) => muiTheme.zIndex.modal,
+              width: anchorRef.current?.clientWidth || '100%',
+              pt: 0.75
+            }}
+          >
+            <Paper
+              elevation={0}
+              sx={{
+                maxHeight: 400,
+                overflowY: 'auto',
+                borderRadius: `${tokens.radius.md}px`,
+                border: `1px solid ${theme.palette.divider}`,
+                boxShadow:
+                  theme.palette.mode === 'dark'
+                    ? '0 20px 44px rgba(0, 0, 0, 0.55)'
+                    : '0 16px 40px rgba(22, 22, 20, 0.12)',
+                textAlign: 'left',
+                p: 1
               }}
             >
-              <Stack direction={'row'} spacing={1} alignItems={'center'}>
-                <Typography textAlign={'center'}>{t(tool.label)}</Typography>
-                {bookmarkedToolPaths.length > 0 && (
-                  <IconButton
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      const path = tool.url.substring(1);
-                      toggleBookmarked(path);
-                      setBookmarkedToolPaths(getBookmarkedToolPaths());
-                    }}
-                    size={'small'}
-                  >
-                    <Icon
-                      icon={'mdi:close'}
-                      color={theme.palette.grey[500]}
-                      fontSize={15}
-                    />
-                  </IconButton>
-                )}
-              </Stack>
-            </Box>
-          </Grid>
-        ))}
-      </Grid>
+              {flatGrouped.length === 0 ? (
+                <Box
+                  sx={{ p: 3, textAlign: 'center', color: 'text.secondary' }}
+                >
+                  {t('translation:hero.search.noResult')}
+                </Box>
+              ) : (
+                grouped.map((group) => {
+                  const accent = getCategoryAccent(
+                    group.type,
+                    theme.palette.mode
+                  );
+                  return (
+                    <Box key={group.title} sx={{ mb: 1 }}>
+                      <Typography
+                        variant="overline"
+                        component="div"
+                        sx={{ px: 1.5, py: 0.6, color: 'text.secondary' }}
+                      >
+                        {group.title}
+                      </Typography>
+                      {group.tools.map((tool) => {
+                        runningIndex += 1;
+                        const idx = runningIndex;
+                        const isActive = idx === activeIndex;
+                        return (
+                          <Box
+                            key={tool.path}
+                            role="button"
+                            tabIndex={-1}
+                            onMouseEnter={() => setActiveIndex(idx)}
+                            onClick={() => goTo(tool.path)}
+                            sx={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 1.5,
+                              px: 1.5,
+                              py: 1,
+                              borderRadius: `${tokens.radius.sm}px`,
+                              cursor: 'pointer',
+                              bgcolor: isActive
+                                ? 'action.hover'
+                                : 'transparent',
+                              transition: 'background-color 0.1s ease'
+                            }}
+                          >
+                            <Box
+                              sx={{
+                                width: 32,
+                                height: 32,
+                                borderRadius: `${tokens.radius.sm}px`,
+                                display: 'grid',
+                                placeItems: 'center',
+                                flexShrink: 0,
+                                bgcolor: accent.soft,
+                                color: accent.main
+                              }}
+                            >
+                              <Icon icon={tool.icon} fontSize={18} />
+                            </Box>
+                            <Box sx={{ flex: 1, minWidth: 0 }}>
+                              <Typography
+                                variant="body1"
+                                fontWeight={600}
+                                sx={{ fontSize: 14 }}
+                              >
+                                {t(tool.name)}
+                              </Typography>
+                              <Typography
+                                variant="body2"
+                                color="text.secondary"
+                                noWrap
+                                sx={{ fontSize: 12.5 }}
+                              >
+                                {t(tool.shortDescription)}
+                              </Typography>
+                            </Box>
+                            {isActive && (
+                              <SubdirectoryArrowLeftIcon
+                                sx={{ fontSize: 16, color: 'text.secondary' }}
+                              />
+                            )}
+                          </Box>
+                        );
+                      })}
+                    </Box>
+                  );
+                })
+              )}
+            </Paper>
+          </Popper>
+        </Box>
+      </ClickAwayListener>
+
+      {/* Popular Direct Shortcut Pills */}
+      <Stack
+        direction="row"
+        spacing={0.85}
+        alignItems="center"
+        justifyContent="center"
+        sx={{ mt: 2.25, flexWrap: 'wrap', rowGap: 1 }}
+      >
+        <Typography
+          variant="caption"
+          sx={{ color: 'text.disabled', fontWeight: 500, mr: 0.25 }}
+        >
+          {t('translation:hero.search.quickLabel')}
+        </Typography>
+        {featuredShortcuts.map((tool) =>
+          tool ? (
+            <ButtonBase
+              key={tool.path}
+              onClick={() => goTo(tool.path)}
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 0.65,
+                px: 1.25,
+                py: 0.45,
+                borderRadius: 999,
+                border: `1px solid ${theme.palette.divider}`,
+                bgcolor: 'background.paper',
+                color: 'text.secondary',
+                fontSize: 12.5,
+                fontWeight: 500,
+                transition:
+                  'border-color 0.15s ease, color 0.15s ease, transform 0.15s ease',
+                '&:hover': {
+                  borderColor: 'primary.main',
+                  color: 'primary.main',
+                  transform: 'translateY(-1px)'
+                }
+              }}
+            >
+              <Icon icon={tool.icon} fontSize={14} />
+              <span>{t(tool.name)}</span>
+            </ButtonBase>
+          ) : null
+        )}
+      </Stack>
     </Box>
   );
 }

@@ -66,12 +66,35 @@
     "description": "将 PDF 文档转换为 PNG 面板。",
     "longDescription": "上传 PDF 后，直接在浏览器中将每个页面转换为高质量的 PNG 图像。此工具非常适合提取视觉内容或分享单个页面。无需上传数据，所有操作均在本地运行。",
     "shortDescription": "将 PDF 转换为 PNG 图像",
-    "title": "PDF 转 PNG"
+    "title": "PDF 转 PNG",
+    "inputTitle": "上传 PDF",
+    "resultTitle": "转换后的 PNG 页面",
+    "loadingText": "正在转换 PDF 页面…",
+    "toolInfo": {
+      "title": "将 PDF 页面转换为 PNG 图片",
+      "description": "上传 PDF，每一页都会渲染为高质量的 PNG。可以预览、逐张下载，或一次性打包为 ZIP 下载。"
+    }
   },
   "protectPdf": {
     "description": "在浏览器中安全地为 PDF 文件添加密码保护",
     "shortDescription": "使用密码安全地保护 PDF 文件",
-    "title": "保护 PDF"
+    "title": "保护 PDF",
+    "inputTitle": "输入 PDF",
+    "resultTitle": "加密后的 PDF",
+    "loadingText": "正在加密…",
+    "groups": {
+      "password": "密码设置"
+    },
+    "password": {
+      "title": "密码",
+      "description": "设置用于保护 PDF 的密码",
+      "placeholder": "请输入密码"
+    },
+    "confirm": {
+      "title": "确认密码",
+      "description": "再次输入密码以确认",
+      "placeholder": "请再次输入密码"
+    }
   },
   "rotatePdf": {
     "allPagesWillBeRotated": "全部 {{count}} 页面将会旋转",

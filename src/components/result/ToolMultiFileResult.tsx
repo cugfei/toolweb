@@ -5,16 +5,18 @@ import {
   useTheme,
   Button
 } from '@mui/material';
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
+import DownloadRoundedIcon from '@mui/icons-material/DownloadRounded';
 import InputHeader from '../InputHeader';
 import greyPattern from '@assets/grey-pattern.png';
 import { globalInputHeight } from '../../config/uiConfig';
 import ResultFooter from './ResultFooter';
 import { useTranslation } from 'react-i18next';
-import React, { useContext } from 'react';
-import { CustomSnackBarContext } from '../../contexts/CustomSnackBarContext';
+import React from 'react';
+import { tokens } from 'config/muiConfig';
 
 export default function ToolMultiFileResult({
-  title = 'Result',
+  title,
   value,
   zipFile,
   loading,
@@ -26,9 +28,8 @@ export default function ToolMultiFileResult({
   loading?: boolean;
   loadingText?: string;
 }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation('translation');
   const theme = useTheme();
-  const { showSnackBar } = useContext(CustomSnackBarContext);
 
   const getFileType = (
     file: File
@@ -51,22 +52,6 @@ export default function ToolMultiFileResult({
     URL.revokeObjectURL(url);
   };
 
-  const handleCopy = () => {
-    if (zipFile) {
-      const blob = new Blob([zipFile], { type: zipFile.type });
-      const clipboardItem = new ClipboardItem({ [zipFile.type]: blob });
-      navigator.clipboard
-        .write([clipboardItem])
-        .then(() => showSnackBar(t('toolMultiFileResult.copied'), 'success'))
-        .catch((err) => {
-          showSnackBar(
-            t('toolMultiFileResult.copyFailed', { error: err }),
-            'error'
-          );
-        });
-    }
-  };
-
   return (
     <Box>
       <InputHeader title={title || t('toolMultiFileResult.result')} />
@@ -78,11 +63,16 @@ export default function ToolMultiFileResult({
           display: 'flex',
           flexDirection: 'column',
           gap: 2,
-          border: 1,
-          borderRadius: 2,
-          boxShadow: '5',
-          bgcolor: 'background.paper',
+          border: `1px solid ${theme.palette.divider}`,
+          borderRadius: `${tokens.radius.md}px`,
+          bgcolor:
+            value.length > 0
+              ? 'background.paper'
+              : theme.palette.mode === 'dark'
+                ? tokens.surface.darkSubtle
+                : tokens.surface.lightSubtle,
           alignItems: 'center',
+          justifyContent: value.length > 0 ? 'flex-start' : 'center',
           p: 2
         }}
       >
@@ -93,41 +83,43 @@ export default function ToolMultiFileResult({
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              height: globalInputHeight
+              height: '100%',
+              gap: 1.5
             }}
           >
-            <CircularProgress />
-            <Typography variant="body2" sx={{ mt: 2 }}>
+            <CircularProgress size={28} />
+            <Typography variant="body2" color="text.secondary">
               {loadingText || t('toolMultiFileResult.loading')}
             </Typography>
           </Box>
-        ) : (
-          value.length > 0 &&
+        ) : value.length > 0 ? (
           value.map((file, idx) => {
             const preview = URL.createObjectURL(file);
             const fileType = getFileType(file);
 
             return (
               <Box
-                key={idx}
+                key={`${file.name}-${idx}`}
                 sx={{
+                  width: '100%',
                   backgroundImage:
                     fileType === 'image' && theme.palette.mode !== 'dark'
                       ? `url(${greyPattern})`
                       : 'none',
-                  p: 1,
-                  border: '1px solid #ddd',
-                  borderRadius: 2,
+                  p: 1.5,
+                  border: `1px solid ${theme.palette.divider}`,
+                  borderRadius: `${tokens.radius.sm}px`,
                   display: 'flex',
                   flexDirection: 'column',
-                  alignItems: 'center'
+                  alignItems: 'center',
+                  gap: 1
                 }}
               >
                 {fileType === 'image' && (
                   <img
                     src={preview}
                     alt={`Preview ${idx}`}
-                    style={{ maxWidth: '100%', maxHeight: 300 }}
+                    style={{ maxWidth: '100%', maxHeight: 220 }}
                   />
                 )}
                 {fileType === 'video' && (
@@ -137,26 +129,55 @@ export default function ToolMultiFileResult({
                   <audio src={preview} controls style={{ width: '100%' }} />
                 )}
                 {fileType === 'pdf' && (
-                  <iframe src={preview} width="100%" height="400px" />
+                  <iframe
+                    src={preview}
+                    width="100%"
+                    height="240px"
+                    style={{ border: 'none' }}
+                  />
                 )}
                 {fileType === 'unknown' && (
-                  <Typography>File ready. Click below to download.</Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {t('toolMultiFileResult.fileReady')}
+                  </Typography>
                 )}
                 <Button
                   onClick={() => handleDownload(file)}
                   size="small"
-                  sx={{ mt: 1 }}
-                  variant="contained"
+                  variant="outlined"
+                  startIcon={<DownloadRoundedIcon fontSize="small" />}
                 >
-                  Download {file.name}
+                  {t('toolMultiFileResult.downloadOne', { name: file.name })}
                 </Button>
               </Box>
             );
           })
+        ) : (
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              textAlign: 'center',
+              gap: 1.25,
+              px: 3
+            }}
+          >
+            <AutoAwesomeOutlinedIcon
+              sx={{ fontSize: 28, color: 'text.disabled' }}
+            />
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ maxWidth: 280 }}
+            >
+              {t('toolMultiFileResult.emptyHint')}
+            </Typography>
+          </Box>
         )}
       </Box>
       <ResultFooter
-        downloadLabel={'Download All as ZIP'}
+        downloadLabel={t('toolMultiFileResult.downloadAllZip')}
         hideCopy
         disabled={!zipFile}
         handleDownload={() => zipFile && handleDownload(zipFile)}

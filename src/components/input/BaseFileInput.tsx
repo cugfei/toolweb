@@ -1,6 +1,6 @@
 import React, { ReactNode, useContext, useEffect, useState } from 'react';
-import { Box, useTheme } from '@mui/material';
-import Typography from '@mui/material/Typography';
+import { alpha, Box, Typography, useTheme } from '@mui/material';
+import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
 import InputHeader from '../InputHeader';
 import InputFooter from './InputFooter';
 import {
@@ -13,6 +13,7 @@ import { CustomSnackBarContext } from '../../contexts/CustomSnackBarContext';
 import greyPattern from '@assets/grey-pattern.png';
 import { isArray } from 'lodash';
 import { useTranslation } from 'react-i18next';
+import { tokens } from 'config/muiConfig';
 
 interface BaseFileInputComponentProps extends BaseFileInputProps {
   children: (props: { preview: string | undefined }) => ReactNode;
@@ -27,12 +28,14 @@ export default function BaseFileInput({
   children,
   type
 }: BaseFileInputComponentProps) {
-  const { t } = useTranslation();
+  const { t } = useTranslation('translation');
   const [preview, setPreview] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const theme = useTheme();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const { showSnackBar } = useContext(CustomSnackBarContext);
+
+  const fileTypeLabel = t(`fileTypes.${type}`, type);
 
   useEffect(() => {
     if (value) {
@@ -77,9 +80,7 @@ export default function BaseFileInput({
     if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
       const file = event.dataTransfer.files[0];
 
-      // Check if file type is acceptable
       const isAcceptable = accept.some((acceptType) => {
-        // Handle wildcards like "image/*"
         if (acceptType.endsWith('/*')) {
           const category = acceptType.split('/')[0];
           return file.type.startsWith(category);
@@ -90,10 +91,7 @@ export default function BaseFileInput({
       if (isAcceptable) {
         onChange(file);
       } else {
-        showSnackBar(
-          `Invalid file type. Please use ${accept.join(', ')}`,
-          'error'
-        );
+        showSnackBar(t('toolMultipleInput.invalidFileType'), 'error');
       }
     }
   };
@@ -145,20 +143,35 @@ export default function BaseFileInput({
   return (
     <Box>
       <InputHeader
-        title={title || 'Input ' + type.charAt(0).toUpperCase() + type.slice(1)}
+        title={
+          title ||
+          t('toolMultipleInput.inputTitle', {
+            type: fileTypeLabel
+          })
+        }
       />
       <Box
         sx={{
           width: '100%',
           height: globalInputHeight,
-          border: preview ? 0 : 1,
-          borderRadius: 2,
-          boxShadow: '5',
-          bgcolor: 'background.paper',
+          borderRadius: `${tokens.radius.md}px`,
+          bgcolor: isDragging
+            ? alpha(theme.palette.primary.main, 0.06)
+            : 'background.paper',
           position: 'relative',
-          borderColor: isDragging ? theme.palette.primary.main : undefined,
-          borderWidth: isDragging ? 2 : 1,
-          borderStyle: isDragging ? 'dashed' : 'solid'
+          overflow: 'hidden',
+          border: preview
+            ? `1px solid ${theme.palette.divider}`
+            : `1.5px dashed ${
+                isDragging ? theme.palette.primary.main : theme.palette.divider
+              }`,
+          transition: 'border-color 0.16s ease, background-color 0.16s ease',
+          ...(!preview && {
+            '&:hover': {
+              borderColor: 'primary.main',
+              bgcolor: alpha(theme.palette.primary.main, 0.03)
+            }
+          })
         }}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
@@ -174,7 +187,7 @@ export default function BaseFileInput({
               alignItems: 'center',
               justifyContent: 'center',
               backgroundImage:
-                theme.palette.mode === 'dark' ? null : `url(${greyPattern})`,
+                theme.palette.mode === 'dark' ? 'none' : `url(${greyPattern})`,
               position: 'relative',
               overflow: 'hidden'
             }}
@@ -189,29 +202,59 @@ export default function BaseFileInput({
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              padding: 5,
+              p: 4,
               height: '100%',
-              cursor: 'pointer'
+              cursor: 'pointer',
+              textAlign: 'center',
+              gap: 1.5
             }}
           >
+            <Box
+              sx={{
+                width: 48,
+                height: 48,
+                borderRadius: `${tokens.radius.md}px`,
+                display: 'grid',
+                placeItems: 'center',
+                bgcolor: isDragging
+                  ? alpha(theme.palette.primary.main, 0.14)
+                  : theme.palette.mode === 'dark'
+                    ? tokens.surface.darkSubtle
+                    : tokens.surface.lightSubtle,
+                color: isDragging ? 'primary.main' : 'text.secondary',
+                transition: 'all 0.15s ease'
+              }}
+            >
+              <CloudUploadOutlinedIcon sx={{ fontSize: 24 }} />
+            </Box>
             {isDragging ? (
               <Typography
-                color={theme.palette.primary.main}
-                variant="h6"
-                align="center"
+                color="primary.main"
+                variant="subtitle1"
+                fontWeight={600}
               >
-                {t('baseFileInput.dropFileHere', { type })}
+                {t('baseFileInput.dropFileHere', { type: fileTypeLabel })}
               </Typography>
             ) : (
-              <Typography
-                color={
-                  theme.palette.mode === 'dark'
-                    ? theme.palette.grey['300']
-                    : theme.palette.grey['600']
-                }
-              >
-                {t('baseFileInput.selectFileDescription', { type })}
-              </Typography>
+              <Box>
+                <Typography
+                  variant="body1"
+                  fontWeight={600}
+                  color="text.primary"
+                  sx={{ fontSize: 14.5 }}
+                >
+                  {t('baseFileInput.selectFileDescription', {
+                    type: fileTypeLabel
+                  })}
+                </Typography>
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  sx={{ mt: 0.5, display: 'block' }}
+                >
+                  {t('baseFileInput.pasteHint')}
+                </Typography>
+              </Box>
             )}
           </Box>
         )}

@@ -15,7 +15,13 @@ export const tool = defineTool('pdf', {
     'secure',
     'private',
     'browser',
-    'webassembly'
+    'webassembly',
+    '压缩',
+    'pdf 压缩',
+    '减小',
+    '体积',
+    '瘦身',
+    'pdf压缩'
   ],
   component: lazy(() => import('./index')),
   i18n: {

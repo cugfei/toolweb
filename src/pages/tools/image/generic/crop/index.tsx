@@ -1,5 +1,5 @@
 import { Box } from '@mui/material';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import * as Yup from 'yup';
 import ToolImageInput from '@components/input/ToolImageInput';
 import ToolFileResult from '@components/result/ToolFileResult';
@@ -17,6 +17,46 @@ const initialValues = {
   cropShape: 'rectangular' as 'rectangular' | 'circular'
 };
 type InitialValuesType = typeof initialValues;
+
+/** 新媒体封面预设：名称 + 目标比例（用典型尺寸表达） */
+const COVER_PRESETS: {
+  name: string;
+  description: string;
+  width: number;
+  height: number;
+}[] = [
+  {
+    name: '公众号头图 2.35:1',
+    description: '900×383，公众号文章封面大图',
+    width: 900,
+    height: 383
+  },
+  {
+    name: '方图 1:1',
+    description: '1080×1080，公众号次图 / 小红书横图',
+    width: 1080,
+    height: 1080
+  },
+  {
+    name: '小红书 3:4',
+    description: '1080×1440，小红书图片推荐比例',
+    width: 1080,
+    height: 1440
+  },
+  {
+    name: '横版 16:9',
+    description: '1280×720，微博配图 / B站封面',
+    width: 1280,
+    height: 720
+  },
+  {
+    name: '竖版 9:16',
+    description: '1080×1920，视频号 / 抖音 / 快手封面',
+    width: 1080,
+    height: 1920
+  }
+];
+
 const validationSchema = Yup.object({
   xPosition: Yup.number()
     .min(0, 'X position must be positive')
@@ -35,6 +75,59 @@ const validationSchema = Yup.object({
 export default function CropImage({ title }: ToolComponentProps) {
   const [input, setInput] = useState<File | null>(null);
   const [result, setResult] = useState<File | null>(null);
+  const [imageSize, setImageSize] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
+
+  // Track the loaded image dimensions so ratio presets can compute a
+  // centered crop rectangle from the actual image size.
+  useEffect(() => {
+    if (!input) {
+      setImageSize(null);
+      return;
+    }
+    let cancelled = false;
+    const blobURL = URL.createObjectURL(input);
+    const img = new Image();
+    img.onload = () => {
+      if (!cancelled) {
+        setImageSize({ width: img.width, height: img.height });
+      }
+      URL.revokeObjectURL(blobURL);
+    };
+    img.onerror = () => URL.revokeObjectURL(blobURL);
+    img.src = blobURL;
+    return () => {
+      cancelled = true;
+    };
+  }, [input]);
+
+  /** 取图片内能容纳的最大居中区域，并按预设比例换算成像素值 */
+  const applyPreset = (
+    preset: (typeof COVER_PRESETS)[number],
+    updateField: UpdateField<InitialValuesType>
+  ) => {
+    if (!imageSize) return;
+    const scale = Math.min(
+      imageSize.width / preset.width,
+      imageSize.height / preset.height
+    );
+    const width = Math.max(
+      1,
+      Math.min(Math.round(preset.width * scale), imageSize.width)
+    );
+    const height = Math.max(
+      1,
+      Math.min(Math.round(preset.height * scale), imageSize.height)
+    );
+    const x = Math.round((imageSize.width - width) / 2);
+    const y = Math.round((imageSize.height - height) / 2);
+    updateField('xPosition', String(Math.max(0, x)));
+    updateField('yPosition', String(Math.max(0, y)));
+    updateField('cropWidth', String(width));
+    updateField('cropHeight', String(height));
+  };
 
   const compute = (optionsValues: InitialValuesType, input: any) => {
     if (!input) return;
@@ -126,6 +219,27 @@ export default function CropImage({ title }: ToolComponentProps) {
     values,
     updateField
   }) => [
+    {
+      title: '封面尺寸预设',
+      component: (
+        <Box>
+          <Box mb={1} fontSize={12} color={'text.secondary'}>
+            {imageSize
+              ? `已加载图片 ${imageSize.width}×${imageSize.height}，点击预设自动框选最大居中区域`
+              : '先导入图片后，点击预设即可按比例框选封面区域'}
+          </Box>
+          {COVER_PRESETS.map((preset) => (
+            <SimpleRadio
+              key={preset.name}
+              onClick={() => applyPreset(preset, updateField)}
+              checked={false}
+              description={preset.description}
+              title={preset.name}
+            />
+          ))}
+        </Box>
+      )
+    },
     {
       title: 'Crop Position and Size',
       component: (
@@ -228,9 +342,9 @@ export default function CropImage({ title }: ToolComponentProps) {
         <ToolFileResult title={'Cropped image'} value={result} />
       }
       toolInfo={{
-        title: 'Crop Image',
+        title: '裁剪图片',
         description:
-          'This tool allows you to crop an image by specifying the position, size, and shape of the crop area. You can choose between rectangular or circular cropping.'
+          '按位置、尺寸和形状裁剪图片，内置新媒体封面尺寸预设（公众号头图 2.35:1、次图 1:1、小红书 3:4、微博 16:9、视频号 9:16），点击预设自动框选图片内最大的居中区域。所有处理在浏览器本地完成。'
       }}
     />
   );

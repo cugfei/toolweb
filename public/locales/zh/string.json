@@ -23,6 +23,16 @@
     "shortDescription": "创建正读和倒读相同的文本",
     "title": "创建回文"
   },
+  "emailExtractor": {
+    "description": "从任意文本中提取所有邮箱地址。粘贴文本即可立即得到整理好的邮箱列表。",
+    "options": {
+      "title": "提取选项",
+      "uniqueDesc": "结果中只保留不重复的邮箱地址",
+      "uniqueTitle": "去除重复"
+    },
+    "shortDescription": "从文本中提取邮箱地址",
+    "title": "邮箱提取"
+  },
   "extractSubstring": {
     "description": "世界上最简单的基于浏览器的文本子字符串提取工具。输入文本并指定起始和终止位置即可提取所需部分。非常适合数据处理、文本分析或从较大文本块中提取特定内容。",
     "shortDescription": "提取指定位置之间的部分文本",
@@ -118,9 +128,71 @@
     "title": "随机化案例"
   },
   "removeDuplicateLines": {
-    "description": "在左侧的输入表单中加载文本，即可立即在输出区域获得无重复行的文本。功能强大、免费且快速。加载文本行 – 获取独特的文本行",
+    "title": "去除重复行",
+    "description": "在左侧输入文本，右侧立即得到去除重复行后的结果。可选按全文或仅相邻行去重，支持排序与去除首尾空白。",
     "shortDescription": "删除文本中重复的行",
-    "title": "去除重复行"
+    "resultTitle": "去重后的文本",
+    "groups": {
+      "operationMode": "去重方式",
+      "newlines": "空行与空白",
+      "sortLines": "排序"
+    },
+    "modes": {
+      "all": {
+        "title": "去除所有重复行",
+        "description": "全文去重，重复出现的行只保留第一次出现的位置。"
+      },
+      "consecutive": {
+        "title": "仅去除相邻重复行",
+        "description": "只删除紧挨着的重复行，适合清理日志中连续重复的内容。"
+      },
+      "unique": {
+        "title": "只保留仅出现一次的行",
+        "description": "出现超过一次的行全部删除，只留下完全不重复的行。"
+      }
+    },
+    "newlines": {
+      "preserve": {
+        "title": "保留所有空行",
+        "description": "输出中保留原有的空行。"
+      },
+      "filter": {
+        "title": "空行按普通行处理",
+        "description": "空行也参与去重判断。"
+      },
+      "delete": {
+        "title": "删除所有空行",
+        "description": "去重前先移除所有空行。"
+      }
+    },
+    "options": {
+      "trimTextLines": {
+        "title": "去除每行首尾空白",
+        "description": "去重前先删除每行开头和结尾的空格与制表符。"
+      },
+      "sortOutput": {
+        "title": "对结果排序",
+        "description": "去除重复行后，按字母顺序排列结果。"
+      }
+    },
+    "examples": {
+      "list": {
+        "title": "清理购物清单",
+        "description": "去掉清单里重复的物品，只保留第一次出现的项。"
+      },
+      "log": {
+        "title": "清理连续重复的日志",
+        "description": "去掉日志中连续重复的条目，常见于系统反复输出同一个错误。"
+      },
+      "unique": {
+        "title": "只提取不重复的条目",
+        "description": "只保留只出现过一次的条目，出现多次的全部删除。"
+      },
+      "sort": {
+        "title": "去重并排序",
+        "description": "去除重复项、清理首尾空白，并按字母顺序排序。"
+      }
+    }
   },
   "repeat": {
     "delimiterDescription": "输出副本的分隔符。",
@@ -221,6 +293,12 @@
     "wordDelimitersPlaceholder": "例如。 \\s.,;:!?”«»()…",
     "wordFrequencyAnalysis": "词频分析",
     "wordFrequencyAnalysisDescription": "计算每个单词在文本中出现的频率"
+  },
+  "textCompare": {
+    "title": "文本比较",
+    "description": "比较两段文本的差异，不同之处将高亮显示。",
+    "shortDescription": "对比两段文本并高亮差异",
+    "longDescription": "此工具逐行比较两段文本，清晰展示新增、删除和修改的内容，适合核对修改前后的稿件差异。"
   },
   "textReplacer": {
     "description": "用新内容替换文本模式。",
@@ -324,10 +402,22 @@
       "title": "字符串 URL 编码器"
     }
   },
-  "textCompare": {
-    "title": "文本比较",
-    "description": "比较两段文本的差异，不同之处将高亮显示。",
-    "shortDescription": "对比两段文本并高亮差异",
-    "longDescription": "此工具逐行比较两段文本，清晰展示新增、删除和修改的内容，适合核对修改前后的稿件差异。"
+  "sensitiveCheck": {
+    "title": "敏感词检测",
+    "description": "检测文本中的广告法极限词、引流词、政治、色情、暴力、邪教、辱骂等类别的敏感词，支持自定义词库。",
+    "shortDescription": "检测广告法违禁词及各类敏感词，支持自定义词库",
+    "longDescription": "在发布前为稿件、标题、文案做一次合规体检：内置广告法极限词库（\"最\"\"第一\"\"国家级\"等绝对化用语）和六类常见敏感词库，可添加自定义词库，命中结果按类别分组统计，并可输出星号掩码替换后的文本。全程在浏览器本地检测，文本不上传。"
+  },
+  "pinyin": {
+    "title": "拼音标注",
+    "description": "为汉字文本添加拼音，支持逐行对照、纯拼音和网页 ruby 注音输出，自动识别多音字。",
+    "shortDescription": "汉字转拼音，支持对照注音与 ruby HTML",
+    "longDescription": "为稿件中的汉字自动标注拼音，适合播音稿、朗读稿校对和生僻字确认。支持声调符号、声调数字、无声调三种风格，可输出逐行对照或整段拼音，还能生成带 ruby 标签的注音 HTML 用于网页排版。多音字按语境自动识别（如\"睡着了→shuì zháo le\"）。基于开源词库 pinyin-pro 在浏览器本地转换。"
+  },
+  "zhConverter": {
+    "title": "繁简转换",
+    "description": "中文繁简互转，支持通用繁体、台湾正体、香港繁体，繁转简自动处理地区用词。",
+    "shortDescription": "繁简中文互转，支持台湾/香港用字标准",
+    "longDescription": "基于 OpenCC 词库的繁简转换：简体可转为通用繁体、台湾正体或香港繁体；繁体转简体时自动做地区词汇转换（軟體→软体、滑鼠→鼠标、記憶體→记忆体）。词典内置，浏览器本地运行，文本不会上传。"
   }
 }

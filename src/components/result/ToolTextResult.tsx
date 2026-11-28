@@ -7,9 +7,10 @@ import { replaceSpecialCharacters } from '@utils/string';
 import mime from 'mime';
 import { globalInputHeight } from '../../config/uiConfig';
 import { useTranslation } from 'react-i18next';
+import { MONO_FONT_STACK, tokens } from 'config/muiConfig';
 
 export default function ToolTextResult({
-  title = 'Result',
+  title,
   value,
   extension = 'txt',
   keepSpecialCharacters,
@@ -21,7 +22,7 @@ export default function ToolTextResult({
   keepSpecialCharacters?: boolean;
   loading?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation('translation');
   const { showSnackBar } = useContext(CustomSnackBarContext);
   const handleCopy = () => {
     navigator.clipboard
@@ -32,7 +33,7 @@ export default function ToolTextResult({
       });
   };
   const handleDownload = () => {
-    const filename = `output-omni-tools.${extension}`;
+    const filename = `output-office-toolkit.${extension}`;
 
     const mimeType = mime.getType(extension) || 'text/plain';
 
@@ -58,11 +59,15 @@ export default function ToolTextResult({
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            height: globalInputHeight
+            height: globalInputHeight,
+            borderRadius: `${tokens.radius.md}px`,
+            border: '1px solid',
+            borderColor: 'divider',
+            bgcolor: 'background.paper'
           }}
         >
-          <CircularProgress />
-          <Typography variant="body2" sx={{ mt: 2 }}>
+          <CircularProgress size={28} />
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
             {t('toolTextResult.loading')}
           </Typography>
         </Box>
@@ -74,15 +79,23 @@ export default function ToolTextResult({
           fullWidth
           multiline
           sx={{
-            '&.MuiTextField-root': {
-              backgroundColor: 'background.paper'
+            '& .MuiOutlinedInput-root': {
+              backgroundColor: 'background.paper',
+              borderRadius: `${tokens.radius.md}px`,
+              fontFamily: MONO_FONT_STACK,
+              fontSize: 13.5,
+              lineHeight: 1.65
             }
           }}
           rows={10}
-          inputProps={{ 'data-testid': 'text-result' }}
+          inputProps={{ 'data-testid': 'text-result', readOnly: true }}
         />
       )}
-      <ResultFooter handleCopy={handleCopy} handleDownload={handleDownload} />
+      <ResultFooter
+        disabled={!value}
+        handleCopy={handleCopy}
+        handleDownload={handleDownload}
+      />
     </Box>
   );
 }

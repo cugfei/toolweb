@@ -7,6 +7,7 @@ import { globalInputHeight } from '../../config/uiConfig';
 import { useTranslation } from 'react-i18next';
 import { stripAndDecodeHtml } from 'utils/string';
 import DOMPurify from 'dompurify';
+import { MONO_FONT_STACK, tokens } from 'config/muiConfig';
 
 const DOMPURIFY_CONFIG = {
   ALLOWED_TAGS: ['div', 'span', 'br'],
@@ -14,7 +15,7 @@ const DOMPURIFY_CONFIG = {
 };
 
 export default function ToolDiffResult({
-  title = 'Differences',
+  title,
   value,
   loading,
   isHtml = false
@@ -25,7 +26,7 @@ export default function ToolDiffResult({
   isHtml?: boolean;
 }) {
   const theme = useTheme();
-  const { t } = useTranslation();
+  const { t } = useTranslation('translation');
   const { showSnackBar } = useContext(CustomSnackBarContext);
 
   const handleCopy = () => {
@@ -56,8 +57,10 @@ export default function ToolDiffResult({
     backgroundColor: 'background.paper',
     border: '1px solid',
     borderColor: 'divider',
-    borderRadius: 1,
-    fontFamily: 'monospace',
+    borderRadius: `${tokens.radius.md}px`,
+    fontFamily: MONO_FONT_STACK,
+    fontSize: 13.5,
+    lineHeight: 1.65,
     whiteSpace: 'pre-wrap',
     wordBreak: 'break-word',
     minHeight: '265px'
@@ -65,7 +68,7 @@ export default function ToolDiffResult({
 
   return (
     <Box>
-      <InputHeader title={title} />
+      <InputHeader title={title ?? t('toolDiffResult.title')} />
       {loading ? (
         <Box
           sx={{
@@ -73,11 +76,15 @@ export default function ToolDiffResult({
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            height: globalInputHeight
+            height: globalInputHeight,
+            borderRadius: `${tokens.radius.md}px`,
+            border: '1px solid',
+            borderColor: 'divider',
+            bgcolor: 'background.paper'
           }}
         >
-          <CircularProgress />
-          <Typography variant="body2" sx={{ mt: 2 }}>
+          <CircularProgress size={28} />
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
             {t('toolTextResult.loading')}
           </Typography>
         </Box>
@@ -88,16 +95,21 @@ export default function ToolDiffResult({
             '& .diff-added': {
               backgroundColor:
                 theme.palette.mode === 'dark'
-                  ? theme.palette.success.dark
-                  : theme.palette.success.light,
-              color: theme.palette.success.contrastText
+                  ? 'rgba(74, 222, 128, 0.22)'
+                  : 'rgba(21, 128, 61, 0.14)',
+              color: theme.palette.text.primary,
+              borderRadius: '3px',
+              px: '2px'
             },
             '& .diff-removed': {
               backgroundColor:
                 theme.palette.mode === 'dark'
-                  ? theme.palette.error.dark
-                  : theme.palette.error.light,
-              color: theme.palette.error.contrastText
+                  ? 'rgba(248, 113, 113, 0.24)'
+                  : 'rgba(197, 57, 41, 0.14)',
+              color: theme.palette.text.primary,
+              textDecoration: 'line-through',
+              borderRadius: '3px',
+              px: '2px'
             }
           }}
           dangerouslySetInnerHTML={{
@@ -107,7 +119,11 @@ export default function ToolDiffResult({
       ) : (
         <Box sx={sharedBoxSx}>{value}</Box>
       )}
-      <ResultFooter handleCopy={handleCopy} handleDownload={handleDownload} />
+      <ResultFooter
+        disabled={!value}
+        handleCopy={handleCopy}
+        handleDownload={handleDownload}
+      />
     </Box>
   );
 }

@@ -13,6 +13,22 @@
       "title": "What is Base64?"
     }
   },
+  "bcrypt": {
+    "title": "Bcrypt",
+    "inputTitle": "Input String",
+    "resultTitle": "Hashed String",
+    "shortDescription": "Hash strings with Bcrypt",
+    "description": "Securely hash a string using the Bcrypt algorithm.",
+    "options": {
+      "title": "Options",
+      "saltTitle": "Salt Rounds",
+      "saltDesc": "Set the number of salt rounds used for hashing."
+    },
+    "toolInfo": {
+      "title": "What is Bcrypt?",
+      "longDescription": "Bcrypt is a password hashing algorithm designed to securely hash passwords and other sensitive strings. The number of salt rounds controls the computational cost of the hashing process."
+    }
+  },
   "censor": {
     "description": "utility for censoring words in text. Load your text in the input form on the left, specify all the bad words in the options, and you'll instantly get censored text in the output area.\", longDescription: 'With this online tool, you can censor certain words in any text. You can specify a list of unwanted words (such as swear words or secret words) and the program will replace them with alternative words and create a safe-to-read text. The words can be specified in a multi-line text field in the options by entering one word per line.', keywords: ['text', 'censor', 'words', 'characters'], component: lazy(() => import('./index')), i18n: { name: 'string:censor.title', description: 'string:censor.description",
     "shortDescription": "Quickly mask bad words or replace them with alternative words.",
@@ -128,9 +144,71 @@
     "title": "Randomize case"
   },
   "removeDuplicateLines": {
-    "description": "Load your text in the input form on the left and you'll instantly get text with no duplicate lines in the output area. Powerful, free, and fast. Load text lines – get unique text lines",
-    "shortDescription": "Quickly delete all repeated lines from text",
-    "title": "Remove duplicate lines"
+    "title": "Remove Duplicate Lines",
+    "description": "Paste text on the left and get the deduplicated result on the right. Choose whole-text or consecutive-only deduplication, with optional sorting and trimming.",
+    "shortDescription": "Remove duplicate lines from text",
+    "resultTitle": "Text without duplicates",
+    "groups": {
+      "operationMode": "Operation Mode",
+      "newlines": "Newlines, Tabs and Spaces",
+      "sortLines": "Sort Lines"
+    },
+    "modes": {
+      "all": {
+        "title": "Remove All Duplicate Lines",
+        "description": "If this option is selected, then all repeated lines across entire text are removed, starting from the second occurrence."
+      },
+      "consecutive": {
+        "title": "Remove Consecutive Duplicate Lines",
+        "description": "If this option is selected, then only consecutive repeated lines are removed."
+      },
+      "unique": {
+        "title": "Leave Absolutely Unique Text Lines",
+        "description": "If this option is selected, then all lines that appear more than once are removed."
+      }
+    },
+    "newlines": {
+      "preserve": {
+        "title": "Preserve All Newlines",
+        "description": "Leave all empty lines in the output."
+      },
+      "filter": {
+        "title": "Filter All Newlines",
+        "description": "Process newlines as regular lines."
+      },
+      "delete": {
+        "title": "Delete All Newlines",
+        "description": "Before filtering uniques, remove all newlines."
+      }
+    },
+    "options": {
+      "trimTextLines": {
+        "title": "Trim Text Lines",
+        "description": "Before filtering uniques, remove tabs and spaces from the beginning and end of all lines."
+      },
+      "sortOutput": {
+        "title": "Sort the Output Lines",
+        "description": "After removing the duplicates, sort the unique lines."
+      }
+    },
+    "examples": {
+      "list": {
+        "title": "Remove Duplicate Items from List",
+        "description": "Removes duplicate items from a shopping list, keeping only the first occurrence of each item."
+      },
+      "log": {
+        "title": "Clean Consecutive Duplicates",
+        "description": "Removes consecutive duplicates from log entries, which often happen when a system repeatedly logs the same error."
+      },
+      "unique": {
+        "title": "Extract Unique Entries Only",
+        "description": "Filters a list to keep only entries that appear exactly once, removing any duplicated items entirely."
+      },
+      "sort": {
+        "title": "Sort and Clean Data",
+        "description": "Removes duplicate items from a list, trims whitespace, and sorts the results alphabetically."
+      }
+    }
   },
   "repeat": {
     "delimiterDescription": "Delimiter for output copies.",
@@ -404,20 +482,22 @@
       "title": "String URL encoder"
     }
   },
-  "bcrypt": {
-    "title": "Bcrypt",
-    "inputTitle": "Input String",
-    "resultTitle": "Hashed String",
-    "shortDescription": "Hash strings with Bcrypt",
-    "description": "Securely hash a string using the Bcrypt algorithm.",
-    "options": {
-      "title": "Options",
-      "saltTitle": "Salt Rounds",
-      "saltDesc": "Set the number of salt rounds used for hashing."
-    },
-    "toolInfo": {
-      "title": "What is Bcrypt?",
-      "longDescription": "Bcrypt is a password hashing algorithm designed to securely hash passwords and other sensitive strings. The number of salt rounds controls the computational cost of the hashing process."
-    }
+  "sensitiveCheck": {
+    "title": "敏感词检测",
+    "description": "检测文本中的广告法极限词、引流词、政治、色情、暴力、邪教、辱骂等类别的敏感词，支持自定义词库。",
+    "shortDescription": "检测广告法违禁词及各类敏感词，支持自定义词库",
+    "longDescription": "在发布前为稿件、标题、文案做一次合规体检：内置广告法极限词库（\"最\"\"第一\"\"国家级\"等绝对化用语）和六类常见敏感词库，可添加自定义词库，命中结果按类别分组统计，并可输出星号掩码替换后的文本。全程在浏览器本地检测，文本不上传。"
+  },
+  "pinyin": {
+    "title": "拼音标注",
+    "description": "为汉字文本添加拼音，支持逐行对照、纯拼音和网页 ruby 注音输出，自动识别多音字。",
+    "shortDescription": "汉字转拼音，支持对照注音与 ruby HTML",
+    "longDescription": "为稿件中的汉字自动标注拼音，适合播音稿、朗读稿校对和生僻字确认。支持声调符号、声调数字、无声调三种风格，可输出逐行对照或整段拼音，还能生成带 ruby 标签的注音 HTML 用于网页排版。多音字按语境自动识别（如\"睡着了→shuì zháo le\"）。基于开源词库 pinyin-pro 在浏览器本地转换。"
+  },
+  "zhConverter": {
+    "title": "繁简转换",
+    "description": "中文繁简互转，支持通用繁体、台湾正体、香港繁体，繁转简自动处理地区用词。",
+    "shortDescription": "繁简中文互转，支持台湾/香港用字标准",
+    "longDescription": "基于 OpenCC 词库的繁简转换：简体可转为通用繁体、台湾正体或香港繁体；繁体转简体时自动做地区词汇转换（軟體→软体、滑鼠→鼠标、記憶體→记忆体）。词典内置，浏览器本地运行，文本不会上传。"
   }
 }

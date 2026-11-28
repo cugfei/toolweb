@@ -23,7 +23,14 @@ export const tool = defineTool('image-generic', {
     'wifi',
     'vcard',
     'contact',
-    'barcode'
+    'barcode',
+    '二维码',
+    '二维码生成',
+    '生成二维码',
+    'qr码',
+    'qr code',
+    '扫码',
+    '二维码制作'
   ],
   component: lazy(() => import('./index'))
 });

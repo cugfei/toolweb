@@ -54,10 +54,7 @@ const exampleCards: CardExampleType<InitialValuesType>[] = [
   }
 ];
 
-export default function RotatePdf({
-  title,
-  longDescription
-}: ToolComponentProps) {
+export default function RotatePdf({ title }: ToolComponentProps) {
   const { t } = useTranslation('pdf');
   const [input, setInput] = useState<File | null>(null);
   const [result, setResult] = useState<File | null>(null);

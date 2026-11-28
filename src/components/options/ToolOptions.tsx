@@ -1,10 +1,10 @@
-import { Box, Stack, useTheme } from '@mui/material';
-import SettingsIcon from '@mui/icons-material/Settings';
-import Typography from '@mui/material/Typography';
+import { Box, Divider, Stack, Typography } from '@mui/material';
+import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import React, { ReactNode } from 'react';
 import { FormikProps, FormikValues, useFormikContext } from 'formik';
 import ToolOptionGroups, { ToolOptionGroup } from './ToolOptionGroups';
 import { useTranslation } from 'react-i18next';
+import { tokens } from 'config/muiConfig';
 
 export type UpdateField<T> = <Y extends keyof T>(field: Y, value: T[Y]) => void;
 type NonEmptyArray<T> = [T, ...T[]];
@@ -21,11 +21,9 @@ export default function ToolOptions<T extends FormikValues>({
   getGroups: GetGroupsType<T> | null;
   vertical?: boolean;
 }) {
-  const { t } = useTranslation();
-  const theme = useTheme();
+  const { t } = useTranslation('translation');
   const formikContext = useFormikContext<T>();
 
-  // Early return if no groups to display
   if (!getGroups) {
     return null;
   }
@@ -37,20 +35,32 @@ export default function ToolOptions<T extends FormikValues>({
   return (
     <Box
       sx={{
+        mt: 3,
         mb: 2,
-        borderRadius: 2,
-        padding: 2,
-        backgroundColor: 'background.lightSecondary',
-        boxShadow: '2'
+        borderRadius: `${tokens.radius.md}px`,
+        border: '1px solid',
+        borderColor: 'divider',
+        backgroundColor: 'background.paper',
+        overflow: 'hidden'
       }}
-      mt={2}
     >
-      <Stack direction={'row'} spacing={1} alignItems={'center'}>
-        <SettingsIcon />
-        <Typography fontSize={22}>{t('toolOptions.title')}</Typography>
+      <Stack
+        direction="row"
+        spacing={1}
+        alignItems="center"
+        sx={{ px: 2.5, py: 1.5 }}
+      >
+        <TuneRoundedIcon sx={{ fontSize: 18, color: 'primary.main' }} />
+        <Typography
+          variant="subtitle1"
+          sx={{ fontWeight: 700, fontSize: 14.5 }}
+        >
+          {t('toolOptions.title')}
+        </Typography>
       </Stack>
-      <Box mt={2}>
-        <Stack direction={'row'} spacing={2}>
+      <Divider />
+      <Box sx={{ p: 2.5 }}>
+        <Stack direction="row" spacing={2}>
           <ToolOptionGroups
             groups={getGroups({ ...formikContext, updateField }) ?? null}
             vertical={vertical}

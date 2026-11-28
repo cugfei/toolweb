@@ -141,6 +141,61 @@ describe('filterTools token-based search', () => {
   });
 });
 
+describe('filterTools CJK (Chinese) search', () => {
+  const dedupeTool = {
+    type: 'string',
+    path: 'string/remove-duplicate-lines',
+    name: 'string:removeDuplicateLines.title',
+    description: 'string:removeDuplicateLines.description',
+    shortDescription: 'string:removeDuplicateLines.shortDescription',
+    icon: 'icon',
+    keywords: ['去重', '重复行'],
+    component: (() => null) as unknown
+  } as unknown as DefinedTool;
+  const watermarkTool = {
+    type: 'image-generic',
+    path: 'image-generic/watermark',
+    name: 'image:watermark.title',
+    description: 'image:watermark.description',
+    shortDescription: 'image:watermark.shortDescription',
+    icon: 'icon',
+    keywords: ['水印'],
+    component: (() => null) as unknown
+  } as unknown as DefinedTool;
+  const tools = [mergePdfTool, dedupeTool, watermarkTool];
+  const tZh = makeT({
+    'pdf:mergePdf.title': '合并 PDF',
+    'pdf:mergePdf.description': '将多个 PDF 文件合并为一个文档',
+    'pdf:mergePdf.shortDescription': '将多个 PDF 文件合并为一个文档',
+    'string:removeDuplicateLines.title': '去除重复行',
+    'string:removeDuplicateLines.description': '删除文本中重复的行',
+    'string:removeDuplicateLines.shortDescription': '删除文本中重复的行',
+    'image:watermark.title': '图片加水印',
+    'image:watermark.description': '为图片添加文字水印',
+    'image:watermark.shortDescription': '为图片添加文字水印'
+  });
+
+  it('matches Chinese substrings against titles, descriptions and keywords', () => {
+    expect(filterTools(tools, '合并', [], tZh)).toEqual([mergePdfTool]);
+    // "去重" is only present as a keyword, not in the translated text.
+    expect(filterTools(tools, '去重', [], tZh)).toEqual([dedupeTool]);
+    expect(filterTools(tools, '水印', [], tZh)).toEqual([watermarkTool]);
+  });
+
+  it('matches mixed queries with or without a space between scripts', () => {
+    expect(filterTools(tools, 'PDF 合并', [], tZh)).toEqual([mergePdfTool]);
+    expect(filterTools(tools, 'PDF合并', [], tZh)).toEqual([mergePdfTool]);
+  });
+
+  it('requires every Chinese run to match', () => {
+    expect(filterTools(tools, '合并水印', [], tZh)).toEqual([]);
+  });
+
+  it('returns nothing when no tool matches the Chinese query', () => {
+    expect(filterTools(tools, '视频剪辑', [], tZh)).toEqual([]);
+  });
+});
+
 describe('alternative categories', () => {
   const tEn = makeT(enTranslations);
   const tools = [mergePdfTool, base64Tool, pdfToolWithAlternativeCategory];

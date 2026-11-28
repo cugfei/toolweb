@@ -13,6 +13,19 @@ export const tool = defineTool('pdf', {
   path: 'pdf-to-png',
   icon: 'mdi:image-multiple', // Iconify icon ID
 
-  keywords: ['pdf', 'png', 'convert', 'image', 'extract', 'pages'],
+  keywords: [
+    'pdf',
+    'png',
+    'convert',
+    'image',
+    'extract',
+    'pages',
+    'pdf转png',
+    'pdf转图片',
+    '转图片',
+    '导出图片',
+    'pdf转图像',
+    'pdf to png'
+  ],
   component: lazy(() => import('./index'))
 });

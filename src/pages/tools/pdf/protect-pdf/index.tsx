@@ -8,16 +8,15 @@ import { InitialValuesType } from './types';
 import { protectPdf } from './service';
 import TextFieldWithDesc from '@components/options/TextFieldWithDesc';
 import { CustomSnackBarContext } from '../../../../contexts/CustomSnackBarContext';
+import { useTranslation } from 'react-i18next';
 
 const initialValues: InitialValuesType = {
   password: '',
   confirmPassword: ''
 };
 
-export default function ProtectPdf({
-  title,
-  longDescription
-}: ToolComponentProps) {
+export default function ProtectPdf({ title }: ToolComponentProps) {
+  const { t } = useTranslation('pdf');
   const [input, setInput] = useState<File | null>(null);
   const [result, setResult] = useState<File | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
@@ -68,35 +67,35 @@ export default function ProtectPdf({
           value={input}
           onChange={setInput}
           accept={['application/pdf']}
-          title={'Input PDF'}
+          title={t('protectPdf.inputTitle')}
         />
       }
       resultComponent={
         <ToolFileResult
-          title={'Protected PDF'}
+          title={t('protectPdf.resultTitle')}
           value={result}
           extension={'pdf'}
           loading={isProcessing}
-          loadingText={'Protecting PDF'}
+          loadingText={t('protectPdf.loadingText')}
         />
       }
       getGroups={({ values, updateField }) => [
         {
-          title: 'Password Settings',
+          title: t('protectPdf.groups.password'),
           component: (
             <Box>
               <TextFieldWithDesc
-                title="Password"
-                description="Enter a password to protect your PDF"
-                placeholder="Enter password"
+                title={t('protectPdf.password.title')}
+                description={t('protectPdf.password.description')}
+                placeholder={t('protectPdf.password.placeholder')}
                 type="password"
                 value={values.password}
                 onOwnChange={(value) => updateField('password', value)}
               />
               <TextFieldWithDesc
-                title="Confirm Password"
-                description="Re-enter your password to confirm"
-                placeholder="Confirm password"
+                title={t('protectPdf.confirm.title')}
+                description={t('protectPdf.confirm.description')}
+                placeholder={t('protectPdf.confirm.placeholder')}
                 type="password"
                 value={values.confirmPassword}
                 onOwnChange={(value) => updateField('confirmPassword', value)}

@@ -14,7 +14,13 @@ export const tool = defineTool('pdf', {
     'confidential',
     'security',
     'browser',
-    'encryption'
+    'encryption',
+    '加密',
+    '密码',
+    '加密码',
+    '保护',
+    'pdf加密',
+    '设密码'
   ],
   component: lazy(() => import('./index')),
   i18n: {

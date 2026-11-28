@@ -13,7 +13,9 @@ export const compressImages = async (
     const compressionOptions = {
       maxSizeMB: maxFileSizeInMB,
       maxWidthOrHeight: 1920, // Reasonable default for most use cases
-      useWebWorker: true,
+      // The library's worker loads its own script from a CDN; run on the main
+      // thread instead so compression works with no network at all.
+      useWebWorker: false,
       preserveExif: true,
       initialQuality: quality / 100 // Convert percentage to decimal
     };

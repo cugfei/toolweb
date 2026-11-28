@@ -3,16 +3,12 @@ import { imageTools } from '../pages/tools/image';
 import { DefinedTool, ToolCategory, UserType } from './defineTool';
 import { capitalizeFirstLetter } from '@utils/string';
 import { Entries } from 'type-fest';
-import { IconifyIcon } from '@iconify/react';
+import { IconifyIcon } from '@iconify/react/dist/offline';
 import { pdfTools } from '../pages/tools/pdf';
 import { TFunction } from 'i18next';
 import { FullI18nKey, I18nNamespaces } from '../i18n';
 
-const toolCategoriesOrder: ToolCategory[] = [
-  'pdf',
-  'image-generic',
-  'string'
-];
+const toolCategoriesOrder: ToolCategory[] = ['pdf', 'image-generic', 'string'];
 export const tools: DefinedTool[] = [
   ...pdfTools,
   ...imageTools,
@@ -107,6 +103,20 @@ type SearchField = {
   words: string[];
   weight: number;
 };
+type SearchT = TFunction<I18nNamespaces[]>;
+
+const toolSearchFields = (tool: DefinedTool, t: SearchT): SearchField[] => {
+  const field = (text: string, weight: number): SearchField => {
+    const normalized = normalizeText(text);
+    return { text: normalized, words: splitWords(normalized), weight };
+  };
+  return [
+    field(t(tool.name), 5),
+    field(t(tool.shortDescription), 3),
+    field(t(tool.description), 2),
+    ...(tool.keywords ?? []).map((keyword) => field(keyword, 4))
+  ];
+};
 
 const splitWords = (text: string): string[] =>
   text.split(/[^a-z0-9]+/g).filter(Boolean);
@@ -126,29 +136,46 @@ const normalizeText = (text: string): string =>
     .trim()
     .replace(/\s+/g, ' ');
 
-const computeToolScore = (
-  tool: DefinedTool,
-  tokens: string[],
-  t: TFunction<I18nNamespaces[]>
-): number => {
-  const name = normalizeText(t(tool.name));
-  const shortDescription = normalizeText(t(tool.shortDescription));
-  const description = normalizeText(t(tool.description));
+// CJK text has no word boundaries to tokenize on, so Chinese/Japanese/Korean
+// runs are matched as whole substrings while latin words keep the fuzzy token
+// matching below.
+const CJK_RUN = /[\u3400-\u9fff\uf900-\ufaff]+/g;
 
-  const fields: SearchField[] = [
-    { text: name, words: splitWords(name), weight: 5 },
-    { text: shortDescription, words: splitWords(shortDescription), weight: 3 },
-    { text: description, words: splitWords(description), weight: 2 },
-    ...(tool.keywords ?? []).map((kw) => {
-      const normalized = normalizeText(kw);
-      return {
-        text: normalized,
-        words: splitWords(normalized),
-        weight: 4
-      };
-    })
-  ];
+const splitQuery = (normalizedQuery: string) => {
+  const cjkRuns = normalizedQuery.match(CJK_RUN) ?? [];
+  const latinPart = normalizedQuery.replace(CJK_RUN, ' ');
+  const latinTokens: string[] = latinPart.match(/[a-z0-9]+/g) ?? [];
+  // Expand alpha+digit concatenations, e.g. "base" + "64" -> "base64".
+  // This, combined with per-tool `keywords`, allows us to support aliases like
+  // "base 64" / "base64" / "b64" without requiring every form in every keyword list.
+  for (let i = 0; i < latinTokens.length - 1; i += 1) {
+    const current = latinTokens[i] ?? '';
+    const next = latinTokens[i + 1] ?? '';
+    if (/^[a-z]+$/.test(current) && /^\d+$/.test(next)) {
+      latinTokens.push(`${current}${next}`);
+    }
+  }
+  return { cjkRuns, latinTokens };
+};
 
+const scoreCjkRuns = (fields: SearchField[], cjkRuns: string[]): number => {
+  let total = 0;
+  for (const run of cjkRuns) {
+    let best = 0;
+    for (const field of fields) {
+      if (!field.text.includes(run)) continue;
+      // A field that is exactly the query ranks above a partial hit.
+      const whole = field.text === run ? field.weight * 3 : field.weight * 2;
+      best = Math.max(best, whole);
+    }
+    // Every CJK run must match somewhere, otherwise the tool is a non-match.
+    if (best === 0) return 0;
+    total += best;
+  }
+  return total;
+};
+
+const scoreLatinTokens = (fields: SearchField[], tokens: string[]): number => {
   let totalScore = 0;
 
   for (const token of tokens) {
@@ -192,11 +219,23 @@ const computeToolScore = (
   return totalScore;
 };
 
+const computeToolScore = (
+  fields: SearchField[],
+  cjkRuns: string[],
+  tokens: string[]
+): number => {
+  const cjkScore = scoreCjkRuns(fields, cjkRuns);
+  if (cjkRuns.length > 0 && cjkScore === 0) return 0;
+  const latinScore = scoreLatinTokens(fields, tokens);
+  if (tokens.length > 0 && latinScore === 0) return 0;
+  return cjkScore + latinScore;
+};
+
 export const filterTools = (
   tools: DefinedTool[],
   query: string,
   userTypes: UserType[] = [],
-  t: TFunction<I18nNamespaces[]>
+  t: SearchT
 ): DefinedTool[] => {
   let filteredTools = tools;
 
@@ -210,27 +249,13 @@ export const filterTools = (
   // If query is empty after normalization, return all tools (after user-type filtering)
   if (!normalizedQuery) return filteredTools;
 
-  const rawTokens = normalizedQuery.split(' ').filter(Boolean);
-  if (rawTokens.length === 0) return filteredTools;
-
-  // Expand tokens with simple alpha+digit concatenation variants, e.g. "base" + "64" -> "base64".
-  // This, combined with per-tool `keywords`, allows us to support aliases like
-  // "base 64" / "base64" / "b64" without requiring every form in every keyword list.
-  const tokens: string[] = [...rawTokens];
-
-  for (let i = 0; i < rawTokens.length - 1; i += 1) {
-    const current = rawTokens[i];
-    const next = rawTokens[i + 1];
-
-    if (/^[a-zA-Z]+$/.test(current) && /^\d+$/.test(next)) {
-      tokens.push(`${current}${next}`);
-    }
-  }
+  const { cjkRuns, latinTokens } = splitQuery(normalizedQuery);
+  if (cjkRuns.length === 0 && latinTokens.length === 0) return filteredTools;
 
   const scored = filteredTools
     .map((tool) => ({
       tool,
-      score: computeToolScore(tool, tokens, t)
+      score: computeToolScore(toolSearchFields(tool, t), cjkRuns, latinTokens)
     }))
     .filter(({ score }) => score > 0)
     .sort((a, b) => {
@@ -245,10 +270,6 @@ export const filterTools = (
   return scored.map(({ tool }) => tool);
 };
 
-/**
- * Returns every category a tool belongs to: its primary category first,
- * followed by the alternative categories it declared.
- */
 export const getToolCategories = (tool: DefinedTool): ToolCategory[] =>
   Array.from(new Set([tool.type, ...(tool.alternativeCategories ?? [])]));
 

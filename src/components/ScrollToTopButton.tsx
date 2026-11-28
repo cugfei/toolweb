@@ -1,47 +1,41 @@
 import { useState, useEffect } from 'react';
-import Button from '@mui/material/Button';
-import { Icon } from '@iconify/react';
+import Fade from '@mui/material/Fade';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
+import { useTranslation } from 'react-i18next';
+import { Icon } from '@iconify/react/dist/offline';
 
 export default function ScrollToTopButton() {
+  const { t } = useTranslation('translation');
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const toggleVisibility = () => {
-      setVisible(window.scrollY > 100);
-    };
-
-    window.addEventListener('scroll', toggleVisibility);
+    const toggleVisibility = () => setVisible(window.scrollY > 400);
+    window.addEventListener('scroll', toggleVisibility, { passive: true });
     return () => window.removeEventListener('scroll', toggleVisibility);
   }, []);
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  if (!visible) return null;
-
   return (
-    <Button
-      onClick={scrollToTop}
-      variant="contained"
-      color="primary"
-      sx={{
-        position: 'fixed',
-        bottom: 20,
-        right: 20,
-        zIndex: 9999,
-        minWidth: '40px',
-        width: '40px',
-        height: '40px',
-        borderRadius: '50%',
-        padding: 0,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center'
-      }}
-      aria-label="Scroll to top"
-    >
-      <Icon icon="mdi:arrow-up" fontSize={24} style={{ color: 'white' }} />
-    </Button>
+    <Fade in={visible}>
+      <Tooltip title={t('scrollToTop')}>
+        <IconButton
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label={t('scrollToTop')}
+          sx={{
+            position: 'fixed',
+            bottom: 24,
+            right: 24,
+            zIndex: (theme) => theme.zIndex.fab,
+            bgcolor: 'background.paper',
+            border: '1px solid',
+            borderColor: 'divider',
+            boxShadow: 2,
+            '&:hover': { bgcolor: 'background.paper' }
+          }}
+        >
+          <Icon icon="mdi:arrow-up" fontSize={22} />
+        </IconButton>
+      </Tooltip>
+    </Fade>
   );
 }

@@ -1,9 +1,11 @@
 import { BrowserRouter, useRoutes } from 'react-router-dom';
 import routesConfig from '../config/routesConfig';
 import Navbar from './Navbar';
+import Footer from './Footer';
+import CommandSearchDialog from './CommandSearchDialog';
 import { Suspense, useState, useEffect } from 'react';
 import Loading from './Loading';
-import { CssBaseline, Theme, ThemeProvider } from '@mui/material';
+import { Box, CssBaseline, Theme, ThemeProvider } from '@mui/material';
 import { CustomSnackBarProvider } from '../contexts/CustomSnackBarContext';
 import { SnackbarProvider } from 'notistack';
 import { tools } from '../tools';
@@ -28,10 +30,15 @@ function App() {
     () => (localStorage.getItem('theme') || 'system') as Mode
   );
   const [theme, setTheme] = useState<Theme>(() => getTheme(mode));
-  useEffect(() => setTheme(getTheme(mode)), [mode]);
+  const [searchOpen, setSearchOpen] = useState(false);
 
-  // Make sure to update the theme when the mode changes
   useEffect(() => {
+    setTheme(getTheme(mode));
+  }, [mode]);
+
+  // Only follow OS theme changes when user selected 'system' mode.
+  useEffect(() => {
+    if (mode !== 'system') return;
     const systemDarkModeQuery = window.matchMedia(
       '(prefers-color-scheme: dark)'
     );
@@ -43,7 +50,27 @@ function App() {
     return () => {
       systemDarkModeQuery.removeEventListener('change', handleThemeChange);
     };
+  }, [mode]);
+
+  // Global Cmd+K / Ctrl+K opens the command palette from any route.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  const handleToggleMode = () => {
+    setMode((prev) => {
+      const updated = nextMode(prev);
+      localStorage.setItem('theme', updated);
+      return updated;
+    });
+  };
 
   return (
     <I18nextProvider i18n={i18n}>
@@ -58,17 +85,30 @@ function App() {
         >
           <CustomSnackBarProvider>
             <BrowserRouter>
+              <Box
+                sx={{
+                  minHeight: '100vh',
+                  display: 'flex',
+                  flexDirection: 'column'
+                }}
+              >
                 <Navbar
                   mode={mode}
-                  onChangeMode={() => {
-                    setMode((prev) => nextMode(prev));
-                    localStorage.setItem('theme', nextMode(mode));
-                  }}
+                  onChangeMode={handleToggleMode}
+                  onOpenSearch={() => setSearchOpen(true)}
                 />
-                <Suspense fallback={<Loading />}>
-                  <AppRoutes />
-                </Suspense>
-              </BrowserRouter>
+                <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                  <Suspense fallback={<Loading />}>
+                    <AppRoutes />
+                  </Suspense>
+                </Box>
+                <Footer />
+              </Box>
+              <CommandSearchDialog
+                open={searchOpen}
+                onClose={() => setSearchOpen(false)}
+              />
+            </BrowserRouter>
           </CustomSnackBarProvider>
         </SnackbarProvider>
         <ScrollToTopButton />

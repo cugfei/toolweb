@@ -11,6 +11,19 @@ export const tool = defineTool('image-generic', {
   path: 'change-opacity',
   icon: 'material-symbols:opacity',
 
-  keywords: ['opacity', 'transparency', 'png', 'alpha', 'jpg', 'jpeg', 'image'],
+  keywords: [
+    'opacity',
+    'transparency',
+    'png',
+    'alpha',
+    'jpg',
+    'jpeg',
+    'image',
+    '透明',
+    '透明度',
+    '不透明度',
+    '调透明',
+    '半透明'
+  ],
   component: lazy(() => import('./index'))
 });

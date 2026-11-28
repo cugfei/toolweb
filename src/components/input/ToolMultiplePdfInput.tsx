@@ -1,12 +1,14 @@
 import { useRef } from 'react';
-import { Box, IconButton, Tooltip, useTheme } from '@mui/material';
+import { alpha, Box, IconButton, Tooltip, useTheme } from '@mui/material';
 import Typography from '@mui/material/Typography';
 import InputHeader from '../InputHeader';
 import InputFooter from './InputFooter';
 import ClearIcon from '@mui/icons-material/Clear';
-import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
+import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
 import { useTranslation } from 'react-i18next';
 import useFileDrop from '../../hooks/useFileDrop';
+import { getCategoryAccent, tokens } from 'config/muiConfig';
 
 interface MultiPdfInputComponentProps {
   accept: string[];
@@ -30,6 +32,7 @@ export default function ToolMultiFileInput({
 }: MultiPdfInputComponentProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const accent = getCategoryAccent('pdf', theme.palette.mode);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { isDragging, dropHandlers, addFiles } = useFileDrop({
@@ -56,57 +59,13 @@ export default function ToolMultiFileInput({
     onChange([]);
   }
 
-  function fileNameTruncate(fileName: string) {
-    const maxLength = 10;
-    if (fileName.length > maxLength) {
-      return fileName.slice(0, maxLength) + '...';
-    }
-    return fileName;
-  }
-
-  const sortList = () => {
-    const list = [...value];
-    list.sort((a, b) => a.order - b.order);
-    onChange(list);
-  };
-
-  const reorderList = (sourceIndex: number, destinationIndex: number) => {
-    if (destinationIndex === sourceIndex) {
-      return;
-    }
-    const list = [...value];
-
-    if (destinationIndex === 0) {
-      list[sourceIndex].order = list[0].order - 1;
-      sortList();
-      return;
-    }
-
-    if (destinationIndex === list.length - 1) {
-      list[sourceIndex].order = list[list.length - 1].order + 1;
-      sortList();
-      return;
-    }
-
-    if (destinationIndex < sourceIndex) {
-      list[sourceIndex].order =
-        (list[destinationIndex].order + list[destinationIndex - 1].order) / 2;
-      sortList();
-      return;
-    }
-
-    list[sourceIndex].order =
-      (list[destinationIndex].order + list[destinationIndex + 1].order) / 2;
-    sortList();
-  };
-
   return (
     <Box>
       <InputHeader
         title={
           title ||
           t('toolMultipleInput.inputTitle', {
-            type: type.charAt(0).toUpperCase() + type.slice(1)
+            type: t(`fileTypes.${type}`, type.toUpperCase())
           })
         }
       />
@@ -114,15 +73,24 @@ export default function ToolMultiFileInput({
         sx={{
           width: '100%',
           height: '300px',
-
-          border: value?.length ? 0 : 1,
-          borderRadius: 2,
-          boxShadow: '5',
-          bgcolor: 'background.paper',
+          borderRadius: `${tokens.radius.md}px`,
+          bgcolor: isDragging
+            ? alpha(theme.palette.primary.main, 0.06)
+            : 'background.paper',
           position: 'relative',
-          borderColor: isDragging ? 'primary.main' : undefined,
-          borderWidth: isDragging ? 2 : undefined,
-          borderStyle: isDragging ? 'dashed' : undefined
+          overflow: 'hidden',
+          border: value?.length
+            ? `1px solid ${theme.palette.divider}`
+            : `1.5px dashed ${
+                isDragging ? theme.palette.primary.main : theme.palette.divider
+              }`,
+          transition: 'border-color 0.16s ease, background-color 0.16s ease',
+          ...(!value?.length && {
+            '&:hover': {
+              borderColor: 'primary.main',
+              bgcolor: alpha(theme.palette.primary.main, 0.03)
+            }
+          })
         }}
         {...dropHandlers}
       >
@@ -131,28 +99,33 @@ export default function ToolMultiFileInput({
           height="100%"
           onClick={value?.length ? undefined : handleImportClick}
           sx={{
-            overflow: 'auto',
+            overflowY: 'auto',
+            p: value?.length ? 2 : 4,
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexWrap: 'wrap',
-            position: 'relative',
-            cursor: value?.length ? undefined : 'pointer'
+            flexDirection: value?.length ? 'column' : 'column',
+            alignItems: value?.length ? 'stretch' : 'center',
+            justifyContent: value?.length ? 'flex-start' : 'center',
+            gap: 1,
+            cursor: value?.length ? 'default' : 'pointer'
           }}
         >
           {value?.length ? (
             value.map((file, index) => (
               <Box
-                key={index}
+                key={`${file.file.name}-${index}`}
                 sx={{
-                  margin: 1,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  width: '200px',
-                  border: 1,
-                  borderRadius: 1,
-                  padding: 1
+                  gap: 1.5,
+                  px: 1.5,
+                  py: 1,
+                  border: `1px solid ${theme.palette.divider}`,
+                  borderRadius: `${tokens.radius.sm}px`,
+                  bgcolor:
+                    theme.palette.mode === 'dark'
+                      ? tokens.surface.darkSubtle
+                      : tokens.surface.lightSubtle
                 }}
               >
                 <Tooltip title={file.file.name}>
@@ -160,19 +133,32 @@ export default function ToolMultiFileInput({
                     sx={{
                       display: 'flex',
                       alignItems: 'center',
-                      overflow: 'hidden'
+                      gap: 1.25,
+                      minWidth: 0,
+                      flex: 1
                     }}
                   >
-                    <PictureAsPdfIcon />
-                    <Typography
+                    <Box
                       sx={{
-                        marginLeft: 1,
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap'
+                        width: 28,
+                        height: 28,
+                        borderRadius: `${tokens.radius.xs}px`,
+                        display: 'grid',
+                        placeItems: 'center',
+                        bgcolor: accent.soft,
+                        color: accent.main,
+                        flexShrink: 0
                       }}
                     >
-                      {fileNameTruncate(file.file.name)}
+                      <PictureAsPdfOutlinedIcon sx={{ fontSize: 17 }} />
+                    </Box>
+                    <Typography
+                      variant="body2"
+                      fontWeight={600}
+                      noWrap
+                      sx={{ flex: 1 }}
+                    >
+                      {file.file.name}
                     </Typography>
                   </Box>
                 </Tooltip>
@@ -184,30 +170,52 @@ export default function ToolMultiFileInput({
                       const updatedFiles = value.filter((_, i) => i !== index);
                       onChange(updatedFiles);
                     }}
+                    sx={{ color: 'text.secondary' }}
                   >
                     <ClearIcon fontSize="small" />
                   </IconButton>
                 </Tooltip>
               </Box>
             ))
-          ) : isDragging ? (
-            <Typography variant="body2" color="primary">
-              {t('toolMultipleInput.dropFilesHere')}
-            </Typography>
           ) : (
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              align="center"
-              sx={{ px: 2 }}
-            >
-              {t('toolMultipleInput.selectFilesDescription')}
-            </Typography>
+            <>
+              <Box
+                sx={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: `${tokens.radius.md}px`,
+                  display: 'grid',
+                  placeItems: 'center',
+                  bgcolor:
+                    theme.palette.mode === 'dark'
+                      ? tokens.surface.darkSubtle
+                      : tokens.surface.lightSubtle,
+                  color: isDragging ? 'primary.main' : 'text.secondary',
+                  mb: 0.5
+                }}
+              >
+                <CloudUploadOutlinedIcon sx={{ fontSize: 24 }} />
+              </Box>
+              <Typography
+                variant="body1"
+                fontWeight={600}
+                color={isDragging ? 'primary.main' : 'text.primary'}
+                align="center"
+                sx={{ fontSize: 14.5 }}
+              >
+                {isDragging
+                  ? t('toolMultipleInput.dropFilesHere')
+                  : t('toolMultipleInput.selectFilesDescription')}
+              </Typography>
+            </>
           )}
         </Box>
       </Box>
 
-      <InputFooter handleImport={handleImportClick} handleClear={handleClear} />
+      <InputFooter
+        handleImport={handleImportClick}
+        handleClear={value?.length ? handleClear : undefined}
+      />
       <input
         ref={fileInputRef}
         style={{ display: 'none' }}

@@ -1,11 +1,35 @@
 a {
-  color: #1c76ce;
+  color: inherit;
+  text-decoration: none;
 }
 
-a:hover {
-  color: #030362;
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
 }
 
-* {
-  font-family: Quicksand,sans-serif!important;
+:focus-visible {
+  outline: 2px solid #2152d4;
+  outline-offset: 2px;
+}
+
+/* Subtle custom scrollbars for code/text boxes and palettes */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 116, 108, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 116, 108, 0.45);
 }

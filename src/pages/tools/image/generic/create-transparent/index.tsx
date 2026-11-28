@@ -33,10 +33,8 @@ export default function CreateTransparent({ title }: ToolComponentProps) {
     let bgRgb: [number, number, number];
 
     try {
-      //@ts-ignore
-      fromRgb = Color(fromColor).rgb().array();
-      //@ts-ignore
-      bgRgb = Color(backgroundColor).rgb().array();
+      fromRgb = Color(fromColor).rgb().array() as [number, number, number];
+      bgRgb = Color(backgroundColor).rgb().array() as [number, number, number];
     } catch (err) {
       return;
     }

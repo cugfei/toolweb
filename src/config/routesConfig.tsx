@@ -1,8 +1,9 @@
-import { Navigate, RouteObject } from 'react-router-dom';
+import { RouteObject } from 'react-router-dom';
 import { lazy } from 'react';
 
 const Home = lazy(() => import('../pages/home'));
 const ToolsByCategory = lazy(() => import('../pages/tools-by-category'));
+const NotFound = lazy(() => import('../pages/not-found'));
 
 const routes: RouteObject[] = [
   {
@@ -15,7 +16,7 @@ const routes: RouteObject[] = [
   },
   {
     path: '*',
-    element: <Navigate to="404" />
+    element: <NotFound />
   }
 ];
 

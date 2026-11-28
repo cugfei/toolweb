@@ -1,4 +1,11 @@
 {
+  "ignorePatterns": [
+    "dist",
+    "node_modules",
+    "src/lib/ghostscript/gs-worker.js",
+    "src/lib/ghostscript/background-worker.js",
+    "src/assets/icons.ts"
+  ],
   "env": {
     "browser": true,
     "es2020": true,
@@ -44,6 +51,17 @@
     "tailwindcss/no-contradicting-classname": "error",
     "@typescript-eslint/ban-types": "off",
     "@typescript-eslint/ban-ts-comment": "off",
-    "@typescript-eslint/no-explicit-any": "off"
+    "@typescript-eslint/no-explicit-any": "off",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "@iconify/react",
+            "message": "Use '@iconify/react/dist/offline' — the default build fetches icons from api.iconify.design at runtime, which breaks offline use. After adding a new icon name run `node scripts/build-icons.mjs`."
+          }
+        ]
+      }
+    ]
   }
 }

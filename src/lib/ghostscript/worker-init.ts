@@ -30,7 +30,14 @@ const getListener = (worker: Worker): Promise<string> => {
       worker.removeEventListener('message', listener);
       setTimeout(() => worker.terminate(), 0);
     };
+    // Without this the promise would hang forever if the WASM module crashes.
+    const onError = (event: ErrorEvent) => {
+      reject(new Error(event.message || 'Ghostscript worker failed'));
+      worker.removeEventListener('error', onError);
+      worker.terminate();
+    };
     worker.addEventListener('message', listener);
+    worker.addEventListener('error', onError);
   });
 };
 

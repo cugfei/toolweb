@@ -1,15 +1,18 @@
 import {
   Box,
   Card,
+  CardActionArea,
   CardContent,
   Stack,
-  TextField,
   Typography,
   useTheme
 } from '@mui/material';
-import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
+import ArrowDownwardRoundedIcon from '@mui/icons-material/ArrowDownwardRounded';
+import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
+import { useTranslation } from 'react-i18next';
 import ExampleOptions from './ExampleOptions';
 import { GetGroupsType } from '@components/options/ToolOptions';
+import { MONO_FONT_STACK, tokens } from 'config/muiConfig';
 
 export interface ExampleCardProps<T> {
   title: string;
@@ -21,6 +24,45 @@ export interface ExampleCardProps<T> {
   getGroups: GetGroupsType<T> | null;
 }
 
+const Sample = ({ label, value }: { label: string; value: string }) => {
+  const theme = useTheme();
+  return (
+    <Box
+      sx={{
+        p: 1.35,
+        borderRadius: `${tokens.radius.sm}px`,
+        border: `1px solid ${theme.palette.divider}`,
+        bgcolor:
+          theme.palette.mode === 'dark'
+            ? tokens.surface.darkSubtle
+            : tokens.surface.lightSubtle,
+        fontFamily: MONO_FONT_STACK,
+        fontSize: 12.5,
+        lineHeight: 1.55,
+        whiteSpace: 'pre-wrap',
+        wordBreak: 'break-word',
+        maxHeight: 120,
+        overflow: 'auto'
+      }}
+    >
+      <Box
+        component="span"
+        sx={{
+          display: 'inline-block',
+          fontSize: 11,
+          fontWeight: 700,
+          color: 'text.secondary',
+          mr: 1,
+          fontFamily: theme.typography.fontFamily
+        }}
+      >
+        {label}
+      </Box>
+      {value}
+    </Box>
+  );
+};
+
 export default function ExampleCard<T>({
   title,
   description,
@@ -30,102 +72,85 @@ export default function ExampleCard<T>({
   changeInputResult,
   getGroups
 }: ExampleCardProps<T>) {
-  const theme = useTheme();
+  const { t } = useTranslation('translation');
   return (
     <Card
-      raised
-      onClick={() => {
-        changeInputResult(sampleText, sampleOptions);
-      }}
       sx={{
-        bgcolor: 'background.lightSecondary',
         height: '100%',
-        overflow: 'hidden',
-        borderRadius: 2,
-        transition: 'background-color 0.3s ease',
-        cursor: 'pointer',
         '&:hover': {
-          boxShadow: `12px 9px 11px 2px ${
-            theme.palette.mode === 'dark' ? theme.palette.grey[900] : '#b8b9be'
-          }, -6px -6px 12px ${theme.palette.mode === 'dark' ? 'black' : '#fff'}`
+          borderColor: 'primary.main',
+          transform: 'translateY(-2px)'
         }
       }}
     >
-      <CardContent>
-        <Box display="flex" justifyContent="space-between" borderRadius="5px">
-          <Typography variant="h5" component="h2">
-            {title}
-          </Typography>
-        </Box>
-        <Stack direction={'column'} alignItems={'center'} spacing={2}>
-          <Typography variant="body2" color="text.secondary">
-            {description}
-          </Typography>
-
-          {sampleText && (
+      <CardActionArea
+        onClick={() => changeInputResult(sampleText, sampleOptions)}
+        sx={{
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'stretch',
+          justifyContent: 'flex-start',
+          p: 2.25
+        }}
+      >
+        <CardContent sx={{ p: 0, width: '100%' }}>
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="flex-start"
+            spacing={1}
+          >
+            <Typography variant="h4" component="h3" sx={{ fontWeight: 700 }}>
+              {title}
+            </Typography>
             <Box
               sx={{
-                display: 'flex',
-                zIndex: '2',
-                width: '100%',
-                height: '100%',
-                bgcolor: 'transparent',
-                padding: '5px 10px',
-                borderRadius: '5px',
-                boxShadow:
-                  'inset 2px 2px 5px #b8b9be, inset -3px -3px 7px #fff;'
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 0.25,
+                px: 0.9,
+                py: 0.25,
+                borderRadius: 999,
+                bgcolor: 'action.selected',
+                color: 'primary.main',
+                fontSize: 11.5,
+                fontWeight: 600,
+                flexShrink: 0
               }}
             >
-              <TextField
-                value={sampleText}
-                disabled
-                fullWidth
-                multiline
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    zIndex: '-1',
-                    '& fieldset': {
-                      border: 'none'
-                    }
-                  }
-                }}
-              />
+              <PlayArrowRoundedIcon sx={{ fontSize: 14 }} />
+              <span>{t('toolExamples.tryLabel')}</span>
             </Box>
-          )}
-
-          <ArrowDownwardIcon />
-          <Box
-            sx={{
-              display: 'flex',
-              zIndex: '2',
-              width: '100%',
-              height: '100%',
-              bgcolor: 'transparent',
-              padding: '5px 10px',
-              borderRadius: '5px',
-              cursor: 'pointer',
-              boxShadow: 'inset 2px 2px 5px #b8b9be, inset -3px -3px 7px #fff;'
-            }}
-          >
-            <TextField
+          </Stack>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.65 }}>
+            {description}
+          </Typography>
+          <Stack spacing={1} sx={{ mt: 2 }} alignItems="stretch">
+            {sampleText && (
+              <Sample label={t('toolExamples.inputLabel')} value={sampleText} />
+            )}
+            {sampleText && (
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  color: 'text.disabled'
+                }}
+              >
+                <ArrowDownwardRoundedIcon sx={{ fontSize: 16 }} />
+              </Box>
+            )}
+            <Sample
+              label={t('toolExamples.resultLabel')}
               value={sampleResult}
-              disabled
-              fullWidth
-              multiline
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  zIndex: '-1',
-                  '& fieldset': {
-                    border: 'none'
-                  }
-                }
-              }}
             />
-          </Box>
-
-          <ExampleOptions options={sampleOptions} getGroups={getGroups} />
-        </Stack>
-      </CardContent>
+            {getGroups && (
+              <ExampleOptions options={sampleOptions} getGroups={getGroups} />
+            )}
+          </Stack>
+        </CardContent>
+      </CardActionArea>
     </Card>
   );
 }

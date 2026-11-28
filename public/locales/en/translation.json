@@ -1,182 +1,173 @@
 {
   "baseFileInput": {
-    "copyFailed": "Failed to copy: {{error}}",
-    "dropFileHere": "Drop your {{type}} here",
+    "copyFailed": "Copy failed: {{error}}",
+    "dropFileHere": "Release to drop your {{type}}",
     "fileCopied": "File copied",
-    "selectFileDescription": "Click here to select a {{type}} from your device, press Ctrl+V to use a {{type}} from your clipboard, or drag and drop a file from desktop"
+    "selectFileDescription": "Click to choose a {{type}}, or drag and drop it here",
+    "pasteHint": "Press Ctrl+V to paste directly from clipboard"
   },
   "categories": {
-    "image-generic": {
-      "description": "Tools for working with pictures – compress, resize, crop, convert to JPG, rotate, remove background and much more.",
-      "title": "Image Tools"
-    },
     "pdf": {
-      "description": "Tools for working with PDF files - extract text from PDFs, convert PDFs to other formats, manipulate PDFs, and much more.",
-      "title": "PDF Tools"
+      "title": "PDF Tools",
+      "shortTitle": "PDF",
+      "description": "Merge, split, compress, rotate and protect PDFs, convert images to PDF and PDF to PNG."
     },
-    "seeAll": "See all {{title}}",
+    "image-generic": {
+      "title": "Image Tools",
+      "shortTitle": "Images",
+      "description": "Compress, resize, crop, rotate, watermark and make images transparent."
+    },
     "string": {
-      "description": "Tools for working with text – convert text to images, find and replace text, split text into fragments, join text lines, repeat text, and much more.",
-      "title": "Text Tools"
+      "title": "Text Tools",
+      "shortTitle": "Text",
+      "description": "Word count, dedupe, find and replace, compare texts and extract emails."
     },
+    "seeAll": "See all",
     "try": "Try {{title}}"
   },
-  "converters": {
-    "audioconverter": {
-      "description": "Convert audio files between different formats.",
-      "longDescription": "This tool allows you to convert audio files from one format to another, supporting a wide range of audio formats for seamless conversion.",
-      "shortDescription": "Convert audio files to various formats.",
-      "title": "Audio Converter"
-    }
+  "commandPalette": {
+    "placeholder": "Type a tool name or keyword…",
+    "noResult": "No tools matching \"{{query}}\"",
+    "noResultHint": "Try searching \"merge\", \"compress\", \"dedupe\", or \"watermark\"",
+    "bookmarkedSection": "Bookmarked",
+    "popularSection": "Frequently used",
+    "navigateHint": "Navigate",
+    "openHint": "Open",
+    "closeHint": "Close"
+  },
+  "common": {
+    "loading": "Loading…"
+  },
+  "fileTypes": {
+    "pdf": "PDF",
+    "image": "image",
+    "file": "file"
+  },
+  "footer": {
+    "privacyNote": "Everything runs locally in your browser. Files never leave your device.",
+    "shortcutTip": "Press {{shortcut}} anywhere to search tools"
+  },
+  "header": {
+    "allTools": "All Tools"
   },
   "hero": {
-    "brand": "OmniTools",
-    "description": "Boost your productivity with OmniTools, the ultimate toolkit for getting things done quickly! Access thousands of user-friendly utilities for editing images, text, lists, and data, all directly from your browser.",
-    "examples": {
-      "calculateNumberSum": "Calculate number sum",
-      "changeGifSpeed": "Change GIF speed",
-      "compressPng": "Compress PNG",
-      "createTransparentImage": "Create a transparent image",
-      "prettifyJson": "Prettify JSON",
-      "sortList": "Sort a list",
-      "splitPdf": "Split PDF",
-      "splitText": "Split a text",
-      "trimVideo": "Trim video"
+    "eyebrow": "100% local in browser · Zero uploads · Works offline",
+    "title": "Office file tools, ",
+    "titleAccent": "processed locally",
+    "description": "A calm, offline-ready workbench for everyday PDF, image, and text tasks — instant results with complete privacy.",
+    "badges": {
+      "localFirst": "Runs locally",
+      "noUpload": "No uploads",
+      "free": "Free, no ads"
     },
     "search": {
-      "noResult": "No results found, Try adjusting your search or filter criteria",
-      "placeholder": "Search all tools"
-    },
-    "title": "Get Things Done Quickly with"
+      "noResult": "No matching tools. Try a different keyword.",
+      "placeholder": "Search tools, e.g. merge PDF, compress image, watermark, dedupe",
+      "quickLabel": "Popular:"
+    }
+  },
+  "home": {
+    "bookmarks": "Saved bookmarks",
+    "quickAccess": "Quick workflows",
+    "quickAccessSubtitle": "Curated shortcuts for documents, images, and editorial text",
+    "allTools": "All tools",
+    "allCategories": "All",
+    "toolCount": "{{count}} tools",
+    "openTool": "Open",
+    "personas": {
+      "pdf": "Document Flow",
+      "image": "Image Studio",
+      "text": "Text & Copy"
+    }
   },
   "inputFooter": {
     "clear": "Clear",
-    "copyToClipboard": "Copy to clipboard",
-    "importFromFile": "Select files"
+    "copyToClipboard": "Copy",
+    "importFromFile": "Select file"
   },
   "navbar": {
-    "buyMeACoffee": "Buy me a coffee",
-    "helpTranslate": "Help translate",
-    "home": "Home",
-    "tools": "Tools"
+    "allTools": "All",
+    "language": "Switch language",
+    "localBadge": "Local & Offline",
+    "mode": "Theme: {{mode}}",
+    "modeNames": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "searchButton": "Search tools…"
   },
-  "numericInputWithUnit": {
-    "unit": "Unit"
-  },
-  "pdf": {
-    "compressPdf": {
-      "description": "Reduce PDF file size while maintaining quality using Ghostscript",
-      "name": "Compress PDF",
-      "shortDescription": "Compress PDF files securely in your browser"
-    },
-    "mergePdf": {
-      "description": "Combine multiple PDF files into a single document.",
-      "name": "Merge PDF",
-      "shortDescription": "Merge multiple PDF files into a single document"
-    },
-    "pdfToEpub": {
-      "description": "Transform PDF documents into EPUB files for better e-reader compatibility.",
-      "name": "PDF to EPUB",
-      "shortDescription": "Convert PDF files to EPUB format"
-    },
-    "protectPdf": {
-      "description": "Add password protection to your PDF files securely in your browser",
-      "name": "Protect PDF",
-      "shortDescription": "Password protect PDF files securely"
-    },
-    "splitPdf": {
-      "description": "Extract specific pages from a PDF file using page numbers or ranges (e.g., 1,5-8)",
-      "name": "Split PDF",
-      "shortDescription": "Extract specific pages from a PDF file"
-    }
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or has been moved.",
+    "backHome": "Back to home"
   },
   "resultFooter": {
-    "copy": "Copy to clipboard",
+    "copy": "Copy result",
     "download": "Download"
   },
-  "string": {
-    "createPalindrome": {
-      "description": "World's simplest browser-based utility for creating palindromes from any text. Input text and instantly transform it into a palindrome that reads the same forward and backward. Perfect for word games, creating symmetrical text patterns, or exploring linguistic curiosities.",
-      "name": "Create palindrome",
-      "shortDescription": "Create text that reads the same forward and backward"
-    },
-    "palindrome": {
-      "description": "World's simplest browser-based utility for checking if text is a palindrome. Instantly verify if your text reads the same forward and backward. Perfect for word puzzles, linguistic analysis, or validating symmetrical text patterns. Supports various delimiters and multi-word palindrome detection.",
-      "name": "Palindrome",
-      "shortDescription": "Check if text reads the same forward and backward"
-    },
-    "repeat": {
-      "description": "This tool allows you to repeat a given text multiple times with an optional separator.",
-      "name": "Repeat text",
-      "shortDescription": "Repeat text multiple times"
-    },
-    "reverse": {
-      "description": "World's simplest browser-based utility for reversing text. Input any text and get it instantly reversed, character by character. Perfect for creating mirror text, analyzing palindromes, or playing with text patterns. Preserves spaces and special characters while reversing.",
-      "name": "Reverse",
-      "shortDescription": "Reverse any text character by character"
-    },
-    "toMorse": {
-      "description": "World's simplest browser-based utility for converting text to Morse code. Load your text in the input form on the left and you'll instantly get Morse code in the output area. Powerful, free, and fast. Load text – get Morse code.",
-      "name": "String To morse",
-      "shortDescription": "Quickly encode text to morse"
-    },
-    "uppercase": {
-      "description": "World's simplest browser-based utility for converting text to uppercase. Just input your text and it will be automatically converted to all capital letters. Perfect for creating headlines, emphasizing text, or standardizing text format. Supports various text formats and preserves special characters.",
-      "name": "Uppercase",
-      "shortDescription": "Convert text to uppercase letters"
-    }
+  "scrollToTop": "Back to top",
+  "toolDiffResult": {
+    "title": "Differences"
   },
   "toolExamples": {
-    "subtitle": "Click to try!",
-    "title": "{{title}} Examples"
+    "subtitle": "Click any card to load it directly into the workspace above",
+    "title": "{{title}} examples",
+    "inputLabel": "Input",
+    "resultLabel": "Output",
+    "tryLabel": "Try example"
   },
   "toolFileResult": {
     "copied": "File copied",
-    "copyFailed": "Failed to copy: {{error}}",
-    "loading": "Loading... This may take a moment.",
+    "copyFailed": "Copy failed: {{error}}",
+    "emptyHint": "Select a file and configure options to preview the processed result here",
+    "loading": "Processing locally…",
+    "processedReady": "File processed successfully. Click download below to save.",
     "result": "Result"
   },
   "toolHeader": {
-    "seeExamples": "See Examples",
-    "allTools": "All tools"
+    "bookmark": "Bookmark this tool",
+    "bookmarked": "Bookmarked",
+    "localBadge": "Local only"
   },
   "toolLayout": {
-    "allToolsTitle": "All {{type}}"
+    "allToolsTitle": "More {{type}}"
   },
   "toolMultiFileResult": {
-    "copied": "File copied",
-    "copyFailed": "Failed to copy: {{error}}",
-    "loading": "Loading... This may take a moment.",
-    "result": "Result"
+    "copied": "Files copied",
+    "copyFailed": "Copy failed: {{error}}",
+    "downloadAllZip": "Download All as ZIP",
+    "downloadOne": "Download {{name}}",
+    "emptyHint": "Processed output files will appear here once generated",
+    "fileReady": "File ready. Click below to download.",
+    "loading": "Processing locally…",
+    "result": "Results"
   },
   "toolMultipleInput": {
-    "deleteFile": "Delete file",
-    "dropFilesHere": "Drop your files here",
+    "deleteFile": "Remove",
     "inputTitle": "Input {{type}}",
-    "invalidFileType": "Invalid file type. Please select files of a supported type.",
     "noFilesSelected": "No files selected",
-    "selectFilesDescription": "Click here to select files from your device, or drag and drop files here"
+    "selectFilesDescription": "Click to choose multiple files, or drag and drop them here",
+    "dropFilesHere": "Release to drop files",
+    "invalidFileType": "Unsupported file type. Please choose a supported format."
   },
   "toolOptions": {
-    "title": "Tool options"
+    "title": "Options"
   },
   "toolTextInput": {
     "copied": "Text copied",
-    "copyFailed": "Failed to copy: {{error}}",
+    "copyFailed": "Copy failed: {{error}}",
     "input": "Input text",
-    "placeholder": "Enter your text here..."
+    "placeholder": "Type or paste your text here…"
   },
   "toolTextResult": {
     "copied": "Text copied",
-    "copyFailed": "Failed to copy: {{error}}",
-    "loading": "Loading... This may take a moment.",
+    "copyFailed": "Copy failed: {{error}}",
+    "loading": "Processing…",
     "result": "Result"
   },
-  "userTypes": {
-    "developers": "Developers",
-    "generalUsers": "General users"
-  },
-  "header": {
-    "allTools": "All tools"
+  "toolsByCategory": {
+    "noResultsDescription": "Try adjusting your search query.",
+    "noResultsTitle": "No matching tools"
   }
 }

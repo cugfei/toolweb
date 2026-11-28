@@ -1,12 +1,15 @@
 import React, { useRef } from 'react';
-import { Box, useTheme } from '@mui/material';
+import { alpha, Box, IconButton, Tooltip, useTheme } from '@mui/material';
 import Typography from '@mui/material/Typography';
 import InputHeader from '../InputHeader';
 import InputFooter from './InputFooter';
-import ImageIcon from '@mui/icons-material/Image';
+import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
 import { useTranslation } from 'react-i18next';
 import { heicTo, isHeic } from 'heic-to';
 import useFileDrop from '../../hooks/useFileDrop';
+import { tokens } from 'config/muiConfig';
 
 interface MultiImageInputComponentProps {
   accept: string[];
@@ -100,20 +103,13 @@ export default function ToolMultiImageInput({
     onChange(updatedFiles);
   }
 
-  function fileNameTruncate(fileName: string) {
-    const maxLength = 10;
-    return fileName.length > maxLength
-      ? fileName.slice(0, maxLength) + '...'
-      : fileName;
-  }
-
   return (
     <Box>
       <InputHeader
         title={
           title ||
           t('toolMultipleInput.inputTitle', {
-            type: type.charAt(0).toUpperCase() + type.slice(1)
+            type: t(`fileTypes.${type}`, type)
           })
         }
       />
@@ -121,14 +117,24 @@ export default function ToolMultiImageInput({
         sx={{
           width: '100%',
           height: '300px',
-          border: value?.length ? 0 : 1,
-          borderRadius: 2,
-          boxShadow: '5',
-          bgcolor: 'background.paper',
+          borderRadius: `${tokens.radius.md}px`,
+          bgcolor: isDragging
+            ? alpha(theme.palette.primary.main, 0.06)
+            : 'background.paper',
           position: 'relative',
-          borderColor: isDragging ? theme.palette.primary.main : undefined,
-          borderWidth: isDragging ? 2 : 1,
-          borderStyle: isDragging ? 'dashed' : 'solid'
+          overflow: 'hidden',
+          border: value?.length
+            ? `1px solid ${theme.palette.divider}`
+            : `1.5px dashed ${
+                isDragging ? theme.palette.primary.main : theme.palette.divider
+              }`,
+          transition: 'border-color 0.16s ease, background-color 0.16s ease',
+          ...(!value?.length && {
+            '&:hover': {
+              borderColor: 'primary.main',
+              bgcolor: alpha(theme.palette.primary.main, 0.03)
+            }
+          })
         }}
         {...dropHandlers}
       >
@@ -137,29 +143,33 @@ export default function ToolMultiImageInput({
           height="100%"
           onClick={value?.length ? undefined : handleImportClick}
           sx={{
-            overflow: 'auto',
+            overflowY: 'auto',
+            p: value?.length ? 2 : 4,
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
+            flexDirection: value?.length ? 'row' : 'column',
+            alignItems: value?.length ? 'flex-start' : 'center',
+            alignContent: value?.length ? 'flex-start' : 'center',
+            justifyContent: value?.length ? 'flex-start' : 'center',
             flexWrap: 'wrap',
-            position: 'relative',
-            cursor: value?.length ? undefined : 'pointer'
+            gap: 1.5,
+            cursor: value?.length ? 'default' : 'pointer'
           }}
         >
           {value?.length ? (
             value.map((file, index) => (
               <Box
-                key={index}
+                key={`${file.file.name}-${index}`}
                 sx={{
-                  margin: 1,
                   display: 'flex',
                   flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  width: '120px',
-                  border: 1,
-                  borderRadius: 1,
-                  padding: 1,
+                  width: 122,
+                  border: `1px solid ${theme.palette.divider}`,
+                  borderRadius: `${tokens.radius.sm}px`,
+                  p: 0.75,
+                  bgcolor:
+                    theme.palette.mode === 'dark'
+                      ? tokens.surface.darkSubtle
+                      : tokens.surface.lightSubtle,
                   position: 'relative'
                 }}
               >
@@ -170,53 +180,88 @@ export default function ToolMultiImageInput({
                     alt={file.file.name}
                     sx={{
                       width: '100%',
-                      height: '80px',
+                      height: 82,
                       objectFit: 'cover',
-                      borderRadius: 1
+                      borderRadius: `${tokens.radius.xs}px`
                     }}
                   />
                 ) : (
-                  <ImageIcon sx={{ fontSize: 40 }} />
+                  <Box
+                    sx={{
+                      width: '100%',
+                      height: 82,
+                      display: 'grid',
+                      placeItems: 'center',
+                      color: 'text.secondary'
+                    }}
+                  >
+                    <ImageOutlinedIcon sx={{ fontSize: 32 }} />
+                  </Box>
                 )}
                 <Box
                   sx={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    width: '100%',
-                    mt: 0.5
+                    gap: 0.5,
+                    mt: 0.75
                   }}
                 >
-                  <Typography variant="caption">
-                    {fileNameTruncate(file.file.name)}
-                  </Typography>
-                  <Box
-                    sx={{ cursor: 'pointer' }}
+                  <Tooltip title={file.file.name}>
+                    <Typography variant="caption" noWrap sx={{ flex: 1 }}>
+                      {file.file.name}
+                    </Typography>
+                  </Tooltip>
+                  <IconButton
+                    size="small"
+                    aria-label={t('toolMultipleInput.deleteFile')}
                     onClick={() => handleRemove(index)}
+                    sx={{ p: 0.25, color: 'text.secondary' }}
                   >
-                    ✖
-                  </Box>
+                    <CloseRoundedIcon sx={{ fontSize: 15 }} />
+                  </IconButton>
                 </Box>
               </Box>
             ))
-          ) : isDragging ? (
-            <Typography variant="body2" color="primary">
-              {t('toolMultipleInput.dropFilesHere')}
-            </Typography>
           ) : (
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              align="center"
-              sx={{ px: 2 }}
-            >
-              {t('toolMultipleInput.selectFilesDescription')}
-            </Typography>
+            <>
+              <Box
+                sx={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: `${tokens.radius.md}px`,
+                  display: 'grid',
+                  placeItems: 'center',
+                  bgcolor:
+                    theme.palette.mode === 'dark'
+                      ? tokens.surface.darkSubtle
+                      : tokens.surface.lightSubtle,
+                  color: isDragging ? 'primary.main' : 'text.secondary',
+                  mb: 0.5
+                }}
+              >
+                <CloudUploadOutlinedIcon sx={{ fontSize: 24 }} />
+              </Box>
+              <Typography
+                variant="body1"
+                fontWeight={600}
+                color={isDragging ? 'primary.main' : 'text.primary'}
+                align="center"
+                sx={{ fontSize: 14.5 }}
+              >
+                {isDragging
+                  ? t('toolMultipleInput.dropFilesHere')
+                  : t('toolMultipleInput.selectFilesDescription')}
+              </Typography>
+            </>
           )}
         </Box>
       </Box>
 
-      <InputFooter handleImport={handleImportClick} handleClear={handleClear} />
+      <InputFooter
+        handleImport={handleImportClick}
+        handleClear={value?.length ? handleClear : undefined}
+      />
       <input
         ref={fileInputRef}
         style={{ display: 'none' }}

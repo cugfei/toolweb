@@ -13,6 +13,15 @@ export const tool = defineTool('string', {
 
   icon: 'material-symbols-light:find-replace',
 
-  keywords: ['text', 'replace'],
+  keywords: [
+    'text',
+    'replace',
+    '替换',
+    '查找替换',
+    '批量替换',
+    '文本替换',
+    '查找',
+    '替换文字'
+  ],
   component: lazy(() => import('./index'))
 });
